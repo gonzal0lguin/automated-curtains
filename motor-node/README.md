@@ -23,8 +23,8 @@ node.
 |---|---|---|
 | [`doc/PLAN.md`](doc/PLAN.md) | Design decisions, hardware plan, phases | Agreed |
 | [`protocol/`](protocol/) | CAN protocol: [`PROTOCOL.md`](protocol/PROTOCOL.md) spec + header-only C++ library (`motor_can_protocol.h`), host test | v0 draft |
-| `firmware/` | Node firmware (PlatformIO, STM32duino), bootloader | Phase 2 |
-| `hardware/` | KiCad project (4 layers), BOM, fabrication outputs | Phase 1 (in progress) |
+| `firmware/` | Node firmware (PlatformIO, STM32duino), bootloader | Phase 2 (in progress) |
+| [`hardware/`](hardware/) | KiCad project (4 layers): generated schematic, [pin map](hardware/doc/pinmap.md), [design notes](hardware/doc/design-notes.md), [BOM](hardware/doc/bom.md), [PDF](hardware/doc/schematic.pdf) | Schematic done; layout is phase 6 |
 
 ## Using the protocol from a host
 
@@ -59,7 +59,8 @@ This folder will move to its own repository (`git subtree split
 
 ## Status
 
-Phase 0 is done: the repo is restructured and protocol v0 is drafted. Phase 1,
-the node schematic, is in progress. The Nucleo-G0B1RE hardware spike (phase 5)
-gates the PCB order. See
+Phases 0 and 1 are done: protocol v0 is drafted and the node schematic is
+generated and checked (netlist, ERC, MCU pin functions). Phase 2, the node
+firmware, is in progress. The Nucleo-G0B1RE hardware spike (phase 5) gates the
+PCB order. See
 [`doc/PLAN.md`](doc/PLAN.md#phases).

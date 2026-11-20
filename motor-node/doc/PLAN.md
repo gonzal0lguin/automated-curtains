@@ -5,8 +5,8 @@ NEMA 17 back plate, controlled over CAN, programmed over USB-C. It replaces
 the passive motor board (`hardware/motor-pcb`, rev A, kept as is) and moves
 the motor driver off the control panel.
 
-Status: **plan agreed, nothing built yet** (2026-11-20, branch
-`hw/motor-can-node`).
+Status: **phase 1 done** (2026-11-20, branch `hw/motor-can-node`): node
+schematic in `hardware/`. See the phase status further down.
 
 ## Why
 
@@ -205,7 +205,8 @@ extra I2C sensor).
 - Bonus: the board can run candleLight to become a USB-to-CAN sniffer.
 
 ### Protocol (`motor-node/protocol`)
-ODrive-CANSimple style: `id = node_id (6 bit) << 5 | cmd (5 bit)`.
+`id = cmd (5 bit) << 6 | node_id (6 bit)`: the command sits in the high bits, so
+ESTOP wins arbitration on any node (see [`PROTOCOL.md`](../protocol/PROTOCOL.md)).
 - Motion: MOVE_ABS (ticks, vmax, accel), MOVE_REL, JOG, STOP, ESTOP,
   SET_POSITION, MEASURE_RATIO, CLEAR_ERROR.
 - Config: PARAM_GET / PARAM_SET (id, value), PARAM_SAVE.
@@ -266,7 +267,11 @@ Parts to order for phase 5: Nucleo-G0B1RE, 2× 3.3 V CAN transceiver boards
 (SN65HVD230 or TJA1051), Micro-Fit 3.0 2×2 connectors + crimps + wire for a test
 cable, and optionally a USB-CAN adapter (CANable or similar) for sniffing.
 
-Status: **phase 0 done** (2026-11-20). Panel firmware builds from `firmware/panel`, protocol v0 in `protocol/PROTOCOL.md`, host test passes (C++11 and C++17). Phase 1 (node schematic) in progress.
+Status: **phase 0 done** (2026-11-20). Panel firmware builds from `firmware/panel`, protocol v0 in `protocol/PROTOCOL.md`, host test passes (C++11 and C++17).
+**Phase 1 done** (2026-11-20): generated hierarchical schematic (`hardware/tools/gen_schematic.py`, 7 sheets),
+netlist check 303/303 pins, ERC 0 violations, MCU pin check 0 problems, BOM in `hardware/doc/bom.md`
+(LCSC numbers later), datasheet checks recorded in `hardware/doc/design-notes.md`. Open until the Nucleo
+spike: nBOOT_SEL default and ROM USB DFU on the G0B1. Phase 2 (node firmware) in progress.
 
 ## To check during the schematic phase
 

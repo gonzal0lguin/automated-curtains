@@ -1,0 +1,331 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "9f53d7c2-f09d-4ba7-af4b-7502d0827958")
+	(paper "A4")
+	(title_block
+		(title "Motor node - CAN closed-loop stepper node")
+		(date "2026-11-20")
+		(rev "draft")
+		(company "motor-node")
+		(comment 1 "STM32G0B1 + TMC2209 + AS5600 + TJA1051T/3 + USB-C, 42.3 x 42.3 mm, 4 layers")
+	)
+	(lib_symbols)
+	(text "MOTOR NODE"
+		(exclude_from_sim no)
+		(at 12.7 12.7 0)
+		(effects
+			(font
+				(size 3 3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "3dce94d8-6a65-52b8-9097-97cbadc0ecff")
+	)
+	(text "Bus: VM + GND + CANH + CANL on two Micro-Fit 2x2 (in / out). See doc/pinmap.md and doc/design-notes.md."
+		(exclude_from_sim no)
+		(at 12.7 20.32 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "2c7a9ff7-a6ab-5e37-8968-5f2347e1d0cf")
+	)
+	(sheet
+		(at 20.32 40.64)
+		(size 50.8 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "09e8f510-5a37-5773-b30c-d1ba2890fc09")
+		(property "Sheetname" "power"
+			(at 20.32 39.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 20.32 56.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "motor-node"
+				(path "/9f53d7c2-f09d-4ba7-af4b-7502d0827958"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 86.36 40.64)
+		(size 50.8 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "e8a29220-fa5a-5f16-8387-6d2bab2f2fc9")
+		(property "Sheetname" "mcu"
+			(at 86.36 39.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 86.36 56.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "motor-node"
+				(path "/9f53d7c2-f09d-4ba7-af4b-7502d0827958"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 152.4 40.64)
+		(size 50.8 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "22d4a919-05d2-56ac-8518-69465dd5e3b7")
+		(property "Sheetname" "usb"
+			(at 152.4 39.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "usb.kicad_sch"
+			(at 152.4 56.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "motor-node"
+				(path "/9f53d7c2-f09d-4ba7-af4b-7502d0827958"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 218.44 40.64)
+		(size 50.8 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "b089bd85-e79a-5210-907b-ac0bdc68e1dd")
+		(property "Sheetname" "can"
+			(at 218.44 39.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "can.kicad_sch"
+			(at 218.44 56.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "motor-node"
+				(path "/9f53d7c2-f09d-4ba7-af4b-7502d0827958"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 20.32 71.12)
+		(size 50.8 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "d40f490f-9cbf-568b-b9a1-9f220c752948")
+		(property "Sheetname" "driver"
+			(at 20.32 70.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "driver.kicad_sch"
+			(at 20.32 86.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "motor-node"
+				(path "/9f53d7c2-f09d-4ba7-af4b-7502d0827958"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 86.36 71.12)
+		(size 50.8 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "a00f75bb-256a-5023-a2b6-ff25b969bfb7")
+		(property "Sheetname" "encoder"
+			(at 86.36 70.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "encoder.kicad_sch"
+			(at 86.36 86.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "motor-node"
+				(path "/9f53d7c2-f09d-4ba7-af4b-7502d0827958"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 152.4 71.12)
+		(size 50.8 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "4899b37a-fbd6-554b-b782-3fc5efec5e56")
+		(property "Sheetname" "aux"
+			(at 152.4 70.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "aux.kicad_sch"
+			(at 152.4 86.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "motor-node"
+				(path "/9f53d7c2-f09d-4ba7-af4b-7502d0827958"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
