@@ -272,7 +272,7 @@ first; needs pyserial, which PlatformIO's own Python already has):
 ## Project structure
 
 ```
-firmware/
+firmware/panel/
 ├── platformio.ini          envs: blinds, blinds-ota, test (TEST=<name>), unit
 ├── include/config.h        pins and hardware constants
 ├── src/app/main.cpp        main firmware (wires the modules together)

@@ -2,7 +2,7 @@
 
 ESP32 NodeMCU 38-pin (ESP32-WROOM-32). This is the map the PCB is drawn to.
 
-> **The firmware still uses the breadboard pins.** `firmware/include/config.h`
+> **The firmware still uses the breadboard pins.** `firmware/panel/include/config.h`
 > has not been changed, so the current prototype keeps working. Apply the
 > edits at the bottom when the PCB is assembled.
 
@@ -83,7 +83,7 @@ is paired with GND and SCL with 3V3, which gives each signal a quiet return.
 
 ## Firmware edits for the PCB
 
-In `firmware/include/config.h`:
+In `firmware/panel/include/config.h`:
 
 ```c
 #define I2C_FREQ_HZ    100000   // was 400000: 1 m cable next to motor phases

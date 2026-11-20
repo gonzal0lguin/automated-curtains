@@ -5,7 +5,7 @@ Living document. Read this first when starting a new session; update the
 
 - Project: `hardware/blinds-pcb` (KiCad 10.0.8), part of `automated-curtains`.
 - Inputs: `doc/components.md`, `doc/Curtain control panel hardware design.pdf`
-  (earlier design conversation), `firmware/include/config.h`, `firmware/README.md`.
+  (earlier design conversation), `firmware/panel/include/config.h`, `firmware/panel/README.md`.
 - Goal now: finish the **schematic**. PCB layout comes after.
 
 ## Status
@@ -98,7 +98,7 @@ NodeMCU in its socket. GPIO 1/3 = USB serial, 6–11 = flash: never used.
 | Ambient light | **39** (VN) | new | phototransistor + resistor, ADC1 |
 | TMC DIAG | — | — | **not routed to a GPIO** (no pin left). Left unconnected. Stall detection already comes from the AS5600 closed loop, and StallGuard is readable over UART. |
 
-Firmware edits needed in `firmware/include/config.h`:
+Firmware edits needed in `firmware/panel/include/config.h`:
 `PIN_MOTOR_EN 26`, `PIN_TFT_CS 13`, `PIN_KNOB_SW 34`, `PIN_TMC_RX 35`,
 `I2C_FREQ_HZ 100000`, plus new `PIN_LED_DATA 16`, `PIN_VIN_SENSE 36`,
 `PIN_AMBIENT 39`. Knob code must not rely on internal pull-ups for GPIO34.
@@ -231,7 +231,7 @@ the printed parts, gerbers + drill files.
   does not list AP63205 or WS2812B 5050, so those numbers are unconfirmed).
   Wrote `doc/bom.md`, `doc/pinmap.md`, `doc/hardware-design.md` and the
   hardware `README.md`; removed `doc/README.md` (identical copy of
-  `firmware/README.md`). Docs are not committed yet. PTC changed to a 33 V
+  `firmware/panel/README.md`). Docs are not committed yet. PTC changed to a 33 V
   part (1812L200/33GR). KiCad still open at the end of this block, so steps
   1b, 3 and 4 have not started.
 - **2026-11-12 (3)** — User closed KiCad and answered the open questions

@@ -9,6 +9,6 @@ goes off.
 ![UI overview](doc/ui/overview.png)
 
 - Project idea and goals: [idea.md](idea.md)
-- Firmware, wiring, setup, API and testing: [firmware/README.md](firmware/README.md)
+- Firmware, wiring, setup, API and testing: [firmware/panel/README.md](firmware/panel/README.md)
 
 ![motor mount](doc/motor-mount.JPG)

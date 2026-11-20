@@ -1,0 +1,12 @@
+{
+  "name": "motor_can_protocol",
+  "version": "0.0.1",
+  "description": "CAN protocol of the motor node (closed-loop stepper: STM32G0B1 + TMC2209 + AS5600). Header-only.",
+  "keywords": ["can", "stepper", "tmc2209", "as5600"],
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "srcFilter": ["-<*>"],
+    "includeDir": "src"
+  }
+}
