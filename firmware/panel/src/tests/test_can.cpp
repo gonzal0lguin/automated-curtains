@@ -10,6 +10,7 @@
 // Bus (key b): normal mode on a real bus with a motor node. Sends the host
 // heartbeat every 250 ms and prints every frame received, decoded.
 // Serial keys:  l = loopback test   b = bus mode   x = stats
+//               p = power-cycle the node (rev B bus VM switch, GPIO26)
 //   in bus mode: a = arm node   d = disarm   s = stop   e = estop   c = clear error
 //                m = MoveRel +100 ticks   n = MoveRel -100 ticks   r = read StepsPerTick
 //                1..9 = talk to node id 1..9 (default 1)
@@ -83,7 +84,7 @@ static bool roundTrip(const Frame& f, const char* what) {
 static void loopback() {
     busMode = false;
     Serial.printf("\nLoopback self-test on TX GPIO%d / RX GPIO%d\n", PIN_CAN_TX, PIN_CAN_RX);
-    if (!port.begin(PIN_CAN_TX, PIN_CAN_RX, TwaiPort::Mode::SelfTest)) {
+    if (!port.begin(PIN_CAN_TX, PIN_CAN_RX, TwaiPort::Mode::SelfTest, PIN_CAN_S)) {
         Serial.println("FAIL: TWAI driver did not start");
         return;
     }
@@ -252,10 +253,29 @@ static void printFrame(const Frame& f) {
     }
 }
 
+static void nodePower(bool on) {
+    if (PIN_NODE_PWR < 0) return;
+    pinMode(PIN_NODE_PWR, OUTPUT);
+    digitalWrite(PIN_NODE_PWR, on ? HIGH : LOW);
+}
+
+static void powerCycle() {
+    if (PIN_NODE_PWR < 0) {
+        Serial.println("no node power switch on this board");
+        return;
+    }
+    Serial.println("node power off for 500 ms");
+    nodePower(false);
+    delay(500);
+    nodePower(true);
+    Serial.println("node power on");
+}
+
 static void startBus() {
+    nodePower(true);
     Serial.printf("\nBus mode on TX GPIO%d / RX GPIO%d, %lu bit/s, talking to node %u\n", PIN_CAN_TX, PIN_CAN_RX,
                   (unsigned long)BITRATE, node);
-    if (!port.begin(PIN_CAN_TX, PIN_CAN_RX, TwaiPort::Mode::Normal)) {
+    if (!port.begin(PIN_CAN_TX, PIN_CAN_RX, TwaiPort::Mode::Normal, PIN_CAN_S)) {
         Serial.println("FAIL: TWAI driver did not start");
         return;
     }
@@ -270,7 +290,7 @@ static void sendCmd(const Frame& f) {
 void setup() {
     Serial.begin(115200);
     delay(500);
-    Serial.println("\n=== CAN test ===  l = loopback  b = bus  x = stats");
+    Serial.println("\n=== CAN test ===  l = loopback  b = bus  x = stats  p = node power cycle");
     loopback();
 }
 
@@ -282,6 +302,7 @@ void loop() {
             case 'l': loopback(); break;
             case 'b': startBus(); break;
             case 'x': printStats(); break;
+            case 'p': powerCycle(); break;
             default:
                 if (!busMode) break;
                 if (k >= '1' && k <= '9') {

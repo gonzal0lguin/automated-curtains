@@ -171,7 +171,7 @@ bool Blinds::begin(bool simulate) {
     queue = xQueueCreate(16, sizeof(Cmd));
 
     if (simulate) axis = new SimAxis();
-    else if (MOTOR_CAN) axis = new CanAxis(PIN_CAN_TX, PIN_CAN_RX, CAN_NODE_ID);
+    else if (MOTOR_CAN) axis = new CanAxis(PIN_CAN_TX, PIN_CAN_RX, PIN_CAN_S, PIN_NODE_PWR, CAN_NODE_ID);
     else axis = new LocalAxis();
 
     bool ok = axis->begin();

@@ -1,6 +1,8 @@
 # Pin map — control panel board
 
-ESP32 NodeMCU 38-pin (ESP32-WROOM-32). This is the map the PCB is drawn to.
+ESP32 NodeMCU 38-pin (ESP32-WROOM-32). This is the map the rev B schematic is
+drawn to. Rev B replaces the stepper driver with a CAN bus to the motor node;
+the rev A motor pins are listed at the bottom.
 
 > **The firmware still uses the breadboard pins.** `firmware/panel/include/config.h`
 > has not been changed, so the current prototype keeps working. Apply the
@@ -10,16 +12,16 @@ ESP32 NodeMCU 38-pin (ESP32-WROOM-32). This is the map the PCB is drawn to.
 
 | Signal | GPIO | Breadboard pin | Direction | External parts |
 |---|---|---|---|---|
-| I2C SDA | 21 | 21 | bidir | 10k pull-up to 3V3; RJ45 pin 4, I2C header |
-| I2C SCL | 22 | 22 | out | 10k pull-up to 3V3; RJ45 pin 7, I2C header |
+| I2C SDA | 21 | 21 | bidir | 10k pull-up to 3V3; spare I2C header |
+| I2C SCL | 22 | 22 | out | 10k pull-up to 3V3; spare I2C header |
 | Knob A | 32 | 32 | in | 10k pull-up, 10k series, 10 nF to GND |
 | Knob B | 33 | 33 | in | 10k pull-up, 10k series, 10 nF to GND |
 | Knob switch (centre press) | **34** | 13 | in | 10k pull-up, 100 nF to GND |
-| Motor STEP | 27 | 27 | out | — |
-| Motor DIR | 14 | 14 | out | — |
-| Motor EN | **26** | 12 | out | 10k pull-up to 3V3 (driver off until firmware enables it) |
-| TMC2209 UART TX | 17 | 17 | out | 1k series to PDN_UART |
-| TMC2209 UART RX | **35** | 16 | in | direct to PDN_UART |
+| CAN TX | 17 | 17 | out | TJA1051T/3 TXD |
+| CAN RX | 35 | 35 | in | TJA1051T/3 RXD (3.3 V logic from VIO) |
+| CAN S (silent) | 14 | — | out | 10k pull-up to 3V3: transceiver silent until the firmware drives it low |
+| Node power | 26 | — | out | 10k pull-up to 3V3: bus VM on by default, low = node off |
+| Spare | 27 | — | — | not connected |
 | TFT SCLK | 18 | 18 | out | — |
 | TFT MOSI | 23 | 23 | out | — |
 | TFT CS | **13** | 5 | out | — |
@@ -48,16 +50,18 @@ download mode fails.
 
 ## Why some signals moved
 
-- **EN 12 → 26:** GPIO12 high at reset makes the ESP32 select 1.8 V flash and
-  fail to boot; a TMC2209 EN pull-up does exactly that.
+- **CAN on 17 / 35:** the same pins as the rev A TMC2209 UART, so the
+  breadboard CAN wiring and the PCB agree. 35 is input-only, which suits RX.
+- **S on 14, node power on 26:** both have external pull-ups, so at reset
+  the transceiver stays silent and the node stays powered. Neither is a
+  strapping pin (rev A used 26 for EN because GPIO12 high at reset makes
+  the ESP32 select 1.8 V flash and fail to boot).
 - **TFT CS 5 → 13:** GPIO5 is a strapping pin. It worked, but moving it keeps
   every strapping pin unloaded.
-- **Knob switch 13 → 34 and UART RX 16 → 35:** inputs can live on the
+- **Knob switch 13 → 34:** inputs can live on the
   input-only pins (34–39), which frees output-capable pins for CS and the LEDs.
 - **36 / 39 for analog only:** these two can show short glitches when WiFi
   and the ADC are active, so nothing interrupt-driven uses them.
-- **TMC2209 DIAG has no GPIO:** no pin left. It is left unconnected. Stalls
-  are already detected with the AS5600, and StallGuard can be read over UART.
 
 ## Connector pinouts
 
@@ -68,28 +72,25 @@ download mode fails.
 | Signal | BLK | CS | DC | RES | SDA (MOSI) | SCL (SCLK) | VIN | GND |
 | GPIO | 25 | 13 | 19 | 4 | 23 | 18 | 3V3 | — |
 
-**Motor + encoder (RJ45, straight-through T568B cable):**
+**Motor node bus (J2, Molex Micro-Fit 3.0 2×2 right-angle, 43045-0421):**
+same pinout as the motor node's connectors, cable wired straight through.
 
-| Pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|
-| Signal | Coil A1 | Coil A2 | Coil B1 | SDA | GND | Coil B2 | SCL | 3V3 |
-| Pair | 1–2 | 1–2 | 3–6 | 4–5 | 4–5 | 3–6 | 7–8 | 7–8 |
+| Pin | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Signal | VM (switched 12 V) | GND | CANH | CANL |
 
-Each coil uses one twisted pair, so its magnetic field largely cancels. SDA
-is paired with GND and SCL with 3V3, which gives each signal a quiet return.
-**This port is not Ethernet** — never plug it into a network device.
+Use a twisted pair for CANH/CANL. The panel end is always terminated
+(2 × 62 Ω + 4.7 nF); terminate only the last node at the far end.
 
 **Spare I2C (JST-XH 4-pin):** 3V3, GND, SDA, SCL.
 
 ## Firmware edits for the PCB
 
-In `firmware/panel/include/config.h`:
+In `firmware/panel/include/config.h` (the CAN pins `PIN_CAN_TX` 17,
+`PIN_CAN_RX` 35, `PIN_CAN_S` 14 and `PIN_NODE_PWR` 26 are already set):
 
 ```c
-#define I2C_FREQ_HZ    100000   // was 400000: 1 m cable next to motor phases
 #define PIN_KNOB_SW    34       // was 13 (input-only pin, external pull-up)
-#define PIN_MOTOR_EN   26       // was 12
-#define PIN_TMC_RX     35       // was 16
 #define PIN_TFT_CS     13       // was 5
 #define PIN_LED_DATA   16       // new: WS2812 ring
 #define PIN_VIN_SENSE  36       // new: 12 V sense (ADC1_CH0)
@@ -98,3 +99,13 @@ In `firmware/panel/include/config.h`:
 
 Also check that the knob code does not depend on `INPUT_PULLUP` for the
 switch: GPIO34 has no internal pull-up (the board provides one).
+
+## Rev A motor pins (stepper driver on the panel)
+
+The rev A board (still the current PCB layout) has the TMC2209 module and the
+RJ45 motor link instead of CAN: STEP 27, DIR 14, EN 26 (10k pull-up, driver
+off at reset), TMC2209 UART TX 17 (1k series) and RX 35, both to PDN_UART.
+With a rev A board, keep `I2C_FREQ_HZ` at 100000 (the encoder sits on a 1 m
+cable next to the motor phases) and set `PIN_MOTOR_EN 26`, `PIN_TMC_RX 35`.
+RJ45 pinout (T568B, straight through): 1 coil A1, 2 coil A2, 3 coil B1,
+4 SDA, 5 GND, 6 coil B2, 7 SCL, 8 3V3. It is not Ethernet.

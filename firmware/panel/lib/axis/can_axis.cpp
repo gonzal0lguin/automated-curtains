@@ -60,7 +60,11 @@ bool CanAxis::begin() {
     _cfgRev = settings::revision();
     _syncCount = 0;
     for (Param p : SYNCED) _sync[_syncCount++] = {p, 0, false, 0};
-    bool ok = _port.begin(_tx, _rx);
+    if (_power >= 0) {  // keep the node powered (the pull-up already does until now)
+        pinMode(_power, OUTPUT);
+        digitalWrite(_power, HIGH);
+    }
+    bool ok = _port.begin(_tx, _rx, TwaiPort::Mode::Normal, _silent);
     if (ok) LOGI("can", "TWAI up (TX %d, RX %d, %lu bit/s), motor node %u", _tx, _rx, (unsigned long)BITRATE, _node);
     else LOGE("can", "TWAI driver install failed (TX %d, RX %d)", _tx, _rx);
     return ok;

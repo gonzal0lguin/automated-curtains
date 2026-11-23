@@ -17,7 +17,9 @@
 
 class CanAxis : public MotorAxis {
 public:
-    CanAxis(int txPin, int rxPin, uint8_t nodeId) : _tx(txPin), _rx(rxPin), _node(nodeId) {}
+    // silentPin: transceiver S pin, powerPin: bus VM switch (high = node on); -1 = not wired
+    CanAxis(int txPin, int rxPin, int silentPin, int powerPin, uint8_t nodeId)
+        : _tx(txPin), _rx(rxPin), _silent(silentPin), _power(powerPin), _node(nodeId) {}
     bool begin() override;
     void poll() override;
     void update() override {}
@@ -67,7 +69,7 @@ private:
     bool send(const mcan::Frame& f);
     uint16_t toTicks(uint32_t steps) const;
 
-    int _tx, _rx;
+    int _tx, _rx, _silent, _power;
     uint8_t _node;
     TwaiPort _port;
     Settings _cfg;

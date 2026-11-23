@@ -26,6 +26,8 @@ Living document. Read this first when starting a new session; update the
 | 6e | JLC DFM check, gerbers, order guide | done 2026-11-15, **uncommitted**: `fab/` (gerber zip, `lcsc-order.csv`, 1:1 print PDFs, `README.md` with the order steps). 3D check not repeated (centre mechanics unchanged since the print test) |
 | 6f | Pre-order review | done 2026-11-15, **uncommitted**: full review of parts, values, schematic, PCB. Fixed: J2 part → Amphenol 54602-908LF (the Kinghelm jack did not fit the footprint), J1 → DC005-T20 3 A with 3.6 mm slots, D5 → DSK34, own +5V track C21 → D5, encoder lug keep-outs, KNOB_SW moved off a lug, buck GND pads solid. `tools/pcb_routing/review_fixes.py`. ERC 0, DRC 0 errors, fab files exported again |
 | 7 | Order | **next, user**: own final review, paper fit check, checks on owned parts (`fab/README.md`), then JLCPCB + LCSC |
+| B1 | Rev B schematic (CAN bus to the motor node, plan in `motor-node/doc/PLAN.md`) | done 2026-11-23: TMC2209 module + RJ45 replaced by TJA1051T/3, split termination, PESD2CAN, Micro-Fit 2×2 J2, switched/fused bus VM. ERC 0, netlist check 253 pins / 0 problems |
+| B2 | Rev B PCB layout | **next** (motor-node phase 7). Update the existing board from the schematic by hand/scripted edits only; **do not re-run `place.py` / `route.py`**. Until then the PCB and `fab/` are rev A |
 
 Schematic state committed as `4281a75` (2026-11-13), mechanics and placement
 as `dc9236b`, routing and silkscreen as `6022ea4` (2026-11-15). The work
@@ -363,3 +365,15 @@ the printed parts, gerbers + drill files.
   `motor-pcb/fab/`. Small flag + volcano emblem regenerated from the DEM
   (the panel's `emblem.json` was not in the repo). Logos also saved as SVG
   in `../artwork/` (`export_svg.py`).
+- **2026-11-23** — Rev B schematic (motor-node plan, phase 4). `layout.py`
+  edited and the schematic regenerated (UUIDs come from the references, so
+  the parts that stay keep their PCB links). Removed A1, C11–C13, R5, R6 and
+  the RJ45. Added U4 TJA1051T/3 (TXD GPIO17, RXD GPIO35, S GPIO14 with 10k
+  pull-up R19, VCC +5V with C33/C34, VIO +3V3 with C35), split termination
+  R17/R18 62 Ω 1206 + C32 4.7 nF, D16 PESD2CAN, TP6/TP7. J2 is now a Molex
+  Micro-Fit 2×2 (1 VM, 2 GND, 3 CANH, 4 CANL, same as the node). Bus VM:
+  F2 1.5 A PTC → Q2 Si2319CDS high-side switch (R20/R21 10k, C36 47 nF soft
+  start ≈ 1 ms) driven by Q3 2N7002 from GPIO26 (R22 10k pull-up: node on by
+  default). GPIO27 spare. ERC 0; netlist check 253 pins, 0 problems;
+  `doc/schematic.pdf` exported. Docs (`README.md`, `pinmap.md`, `bom.md`,
+  `hardware-design.md`) updated. The PCB is untouched (rev A) until B2.

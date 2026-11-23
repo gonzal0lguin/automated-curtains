@@ -1,24 +1,27 @@
 # Smart Blinds — control panel PCB
 
 KiCad 10 project for the wall control panel of the motorized blind: a round
-board that carries the ESP32, the stepper driver, the ring knob, the LED ring
-and the connectors for the round display and the motor.
+board that carries the ESP32, the ring knob, the LED ring, the connector for
+the round display and, from rev B, the CAN bus to the motor node
+([`../../motor-node/`](../../motor-node/README.md)), which drives the motor.
 
-**Status: rev A ready to order** (2026-11-15). Schematic ERC clean
-([`doc/schematic.pdf`](doc/schematic.pdf)); PCB placed, routed and DRC clean;
-fabrication files and the order guide are in [`fab/`](fab/README.md).
+**Status: rev B in progress** (2026-11-23). The rev B schematic is done and
+ERC clean ([`doc/schematic.pdf`](doc/schematic.pdf)): the TMC2209 module and
+the RJ45 motor link are replaced by a CAN transceiver and a Micro-Fit bus
+connector to the motor node. **The PCB and the files in [`fab/`](fab/README.md)
+are still rev A** (stepper driver on board, RJ45) until the rev B layout is
+done; do not order from them for a CAN build.
 
 ## What is on the board
 
 | Block | Part |
 |---|---|
 | Controller | ESP32 NodeMCU 38-pin, in sockets |
-| Motor driver | BigTreeTech TMC2209 module, in sockets |
 | Knob | ALPS EC35A1520402 ring encoder + centre tact switch |
 | Lights | 10 × WS2812B with a 5 V level shifter |
 | Power | 12 V barrel jack, fuse, reverse-polarity and surge protection, 5 V 2 A buck (AP63205) |
 | Display | Connector for a GC9A01 1.28" round LCD module |
-| Motor link | RJ45 to the NEMA 17 and its AS5600 encoder (**not Ethernet**) |
+| Motor link | CAN bus (TJA1051T/3, split termination, ESD clamp) and switched 12 V on a Micro-Fit 2×2 to the motor node |
 | Extras | Ambient light sensor, 12 V sense, RESET/BOOT buttons, spare I2C header |
 
 ## Documents
@@ -35,7 +38,8 @@ fabrication files and the order guide are in [`fab/`](fab/README.md).
 | [`tools/gen_schematic/`](tools/gen_schematic/) | Script that generated the schematic and checks its netlist. **Re-running it overwrites edits made in KiCad** |
 | `tools/pcb_placement/`, `tools/pcb_routing/`, `tools/pcb_silk/` | Placement, routing and silkscreen scripts. The board now has hand edits and review fixes: **do not re-run `place.py` or `route.py`** (see `doc/pcb-layout.md`) |
 | [`doc/Curtain control panel hardware design.pdf`](doc/Curtain%20control%20panel%20hardware%20design.pdf) | Earlier design study, including the press-the-screen mechanism |
-| [`../motor-pcb/README.md`](../motor-pcb/README.md) | Motor encoder board (AS5600 + RJ45 on the back of the NEMA 17) |
+| [`../../motor-node/README.md`](../../motor-node/README.md) | Motor node (rev B): STM32 + TMC2209 + encoder on the back of the NEMA 17, on the CAN bus |
+| [`../motor-pcb/README.md`](../motor-pcb/README.md) | Rev A motor encoder board (AS5600 + RJ45 on the back of the NEMA 17) |
 | [`../../firmware/panel/README.md`](../../firmware/panel/README.md) | Firmware: build, flash, test firmwares, API |
 
 ## Opening the project
@@ -47,10 +51,11 @@ footprints and 3D models are in `lib/` (`blinds.kicad_sym`, `blinds.pretty/`,
 ## Things to know before powering it
 
 - **Supply:** 12 V DC, 2 A, centre-positive, 5.5 mm barrel plug.
-- **The RJ45 port carries 12 V motor current.** Never connect it to a
-  computer, router or switch, and never unplug it while the board is powered.
-- **Motor current** is set by the firmware over UART; keep it at or below
-  about 1 A RMS because it flows through the RJ45 cable.
+- **The bus connector J2 carries 12 V for the motor node**, through a 1.5 A
+  resettable fuse and a switch the firmware controls (GPIO26, on by default).
+  Turn the node off (or unplug the 12 V) before plugging or unplugging the
+  bus cable.
+- **Motor current** is set on the motor node; see its documentation.
 - **USB and 12 V together are fine:** a diode stops USB from powering the
   LED ring or back-feeding the regulator. The NodeMCU itself has no diode on
   its USB 5 V, so do not leave it plugged into a computer that is switched

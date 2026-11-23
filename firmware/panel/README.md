@@ -61,6 +61,7 @@ All pins are defined in [`include/config.h`](include/config.h).
 | Display SCLK / MOSI | 18 / 23 | GC9A01 SCL / SDA |
 | Display CS / DC / RST / BL | 5 / 19 / 4 / 25 | GC9A01 CS, DC, RST, BL |
 | CAN TX / RX (`blinds-can` only) | 17 / 35 | 3.3 V CAN transceiver TXD / RXD (panel rev B) |
+| CAN S / node power (`blinds-can`, `can` test) | 14 / 26 | Panel rev B: transceiver S (low = active) and the bus VM switch (high = node on). Both have pull-ups on the board; on a breadboard leave them unconnected or set `PIN_CAN_S` / `PIN_NODE_PWR` to -1 |
 
 > ⚠ **GPIO12 (motor EN) is a boot strapping pin.** If your TMC2209 board pulls
 > EN high, the ESP32 won't boot (flash voltage gets set to 1.8 V). If that happens,
@@ -226,12 +227,13 @@ piece at a time. Build, flash and open the monitor with:
 | `web` | ESP32 only | WiFi portal, web app and API against a **simulated** blind |
 | `net` | ESP32 only | NTP time, sunrise/sunset, weather and bus data printed to serial |
 | `sim` | ESP32 (+ display/knob) | the complete main firmware with a simulated motor and encoder |
-| `can` | ESP32 + jumper GPIO17→GPIO35, or a CAN transceiver | loopback self-test at boot prints `LOOPBACK PASS`; `b` switches to bus mode and prints every frame from a motor node (`a` arm, `m`/`n` move, `s` stop) |
+| `can` | ESP32 + jumper GPIO17→GPIO35, or a CAN transceiver | loopback self-test at boot prints `LOOPBACK PASS`; `b` switches to bus mode and prints every frame from a motor node (`a` arm, `m`/`n` move, `s` stop); `p` turns the node off for 500 ms (rev B) |
 
 The `can` loopback runs the TWAI controller in self-test mode, so no other
 node is needed. Without a transceiver the controller only hears itself
 through the jumper. On a rev A board GPIO17 is also the TMC2209 UART TX, so
-unplug the driver module first. So far this test has only been built, not
+unplug the driver module first (and GPIO14 / 26, which the test drives as S
+and node power, are its DIR and EN). So far this test has only been built, not
 run on hardware.
 
 The simulator stores its settings in a separate namespace, so it never

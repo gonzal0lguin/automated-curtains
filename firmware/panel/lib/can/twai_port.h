@@ -21,7 +21,9 @@ public:
         SelfTest,    // no ACK needed: a lone controller receives its own frames
         ListenOnly,  // never drives the bus
     };
-    bool begin(int txPin, int rxPin, Mode mode = Mode::Normal);
+    // silentPin: transceiver S/STB pin (high = silent), driven low while the
+    // port runs (high in ListenOnly and after end()); -1 = not wired.
+    bool begin(int txPin, int rxPin, Mode mode = Mode::Normal, int silentPin = -1);
     void end();
     bool running() const { return _installed; }
     // selfReceive: the controller also receives the frame (self-test).
@@ -32,6 +34,7 @@ public:
 
 private:
     bool _installed = false;
+    int _silentPin = -1;
     bool _recovering = false;
     uint32_t _txOk = 0, _txFailed = 0, _rxOk = 0, _busOff = 0;
 };

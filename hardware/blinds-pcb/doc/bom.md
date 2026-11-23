@@ -34,16 +34,26 @@ package match.
 | Decoupling | 10 µF (as above) + 100 nF | 1206 / 0805 | 1 + 2 | — | 5V pin and 3V3 pin |
 | RESET, BOOT buttons | Right-angle 6 mm tact switch (C&K PTS645V type) | THT | 2 | C285519 ✔ | PTS645VK392LFS, in stock 2026-11-15. Actuator 3.85 mm (footprint is named for the 3.15 mm version, same pins) |
 
-## Stepper driver
+## CAN bus and node power (rev B)
+
+Rev B removes the TMC2209 module, its sockets and parts (A1, C11–C13, R5, R6)
+and the RJ45 (old J2). LCSC numbers for these parts are not checked yet.
 
 | Part | Value / type | Package | Qty | LCSC | Notes |
 |---|---|---|---|---|---|
-| TMC2209 module | BigTreeTech TMC2209 | StepStick | 1 | — | You already have it |
-| Female header | 1 × 8, 2.54 mm | THT | 2 | C2905417 ✔ | Socket for the module (same series as the 1 × 19) |
-| Bulk capacitor | 100 µF 35 V low-ESR electrolytic | THT 6.3 × 11 mm | 1 | C109392 ✔ | Right next to VM/GND |
-| Bypass | 100 nF | 0805 | 2 | C38141 ✔ | VM and VIO |
-| UART resistor | 1 kΩ 1 % | 0805 | 1 | C17513 ✔ | ESP32 TX → PDN_UART |
-| EN pull-up | 10 kΩ 1 % | 0805 | 1 | C17414 ✔ | Measure the module's EN pin to GND first: if it has a pull-down of about 10k, fit 2.2k here so EN is a clear high (≥ 2.3 V) during boot |
+| CAN transceiver | NXP TJA1051T/3 | SOIC-8 | 1 | — | Same part as the motor node. VCC 5 V, VIO 3.3 V |
+| Transceiver bypass | 100 nF + 10 µF on VCC, 100 nF on VIO | 0805 / 1206 | 2 + 1 | C38141 ✔ / C13585 ✔ | |
+| S pull-up | 10 kΩ | 0805 | 1 | C17414 ✔ | Silent until the firmware drives GPIO14 low |
+| Split termination | 62 Ω 1 % | 1206 | 2 | — | Always fitted: the panel is one end of the bus |
+| Termination cap | 4.7 nF 50 V C0G/X7R | 0805 | 1 | — | Midpoint to GND |
+| ESD clamp | Nexperia PESD2CAN | SOT-23 | 1 | — | Any CAN TVS with the SOT-23 1 = CANH, 2 = CANL, 3 = GND pinout fits |
+| Bus fuse | 1.5 A hold PTC, ≥ 30 V | 1812 | 1 | — | Feeds the node's VM |
+| Node power switch | Vishay Si2319CDS P-MOSFET, −40 V | SOT-23 | 1 | — | High-side switch on the VM going out |
+| Switch driver | 2N7002 | SOT-23 | 1 | — | Gate on GPIO26 |
+| Switch resistors | 10 kΩ | 0805 | 3 | C17414 ✔ | P-FET gate–source, gate drive, GPIO26 pull-up |
+| Soft-start cap | 47 nF 50 V X7R | 0805 | 1 | — | Gate–drain, about 1 ms ramp |
+| Bus connector | Molex Micro-Fit 3.0 2×2 right-angle, 43045-0421 | THT | 1 | — | Mates with 43025-0400 housings, same as the motor node |
+| Test pads | CANH, CANL | SMD pad | 2 | — | |
 
 ## LED ring
 
@@ -76,11 +86,10 @@ package match.
 
 | Part | Value / type | Package | Qty | LCSC | Notes |
 |---|---|---|---|---|---|
-| RJ45 jack | 8P8C, **no magnetics** — Amphenol 54602-908LF | THT right-angle | 1 | C2847314 ✔ | **Must be this part**: the footprint is KiCad's `RJ45_Amphenol_54602-x08_Horizontal`. Stock on LCSC was not shown in the index; Digi-Key, RS and element14 also sell it. Confirm contact current (≥ 1.5 A) in its datasheet. The Kinghelm KH-RJ45-56-8P8C (C2683359) listed before does **not** fit: 1.02 mm pin pitch, 1.78 mm rows, shield pins |
 | LCD connector | JST-PH 8-pin, side entry, SMD (S8B-PH-SM4-TB) | SMD, 2.0 mm pitch | 1 | C265121 ✔ | Same PH family as the plug on the display. Was a THT JST-XH (C10385) until 2026-11-14 |
 | I2C header | JST-XH 4-pin (B4B-XH-A) | THT | 1 | C594232 ✔ | |
-| I2C pull-ups | 10 kΩ | 0805 | 2 | C17414 ✔ | In parallel with the ones on the AS5600 module |
-| Outgoing 3V3 bypass | 100 nF | 0805 | 1 | C38141 ✔ | At the RJ45 |
+| I2C pull-ups | 10 kΩ | 0805 | 2 | C17414 ✔ | For whatever is plugged into the spare header |
+| Outgoing 3V3 bypass | 100 nF | 0805 | 1 | C38141 ✔ | At the I2C header |
 | LCD bypass | 10 µF + 100 nF | 1206 / 0805 | 1 + 1 | — | |
 | Power LEDs | Red KT-0805R (12 V), green KT-0805G (5 V) | 0805 | 2 | C2295 ✔ / C2297 ✔ | |
 | LED resistors | 4.7 kΩ (12 V), 1 kΩ (5 V) | 0805 | 1 + 1 | C17673 ✔ / C17513 ✔ | About 2 mA each |
@@ -90,13 +99,13 @@ package match.
 | Value | Package | Qty |
 |---|---|---|
 | 100 nF 50 V X7R | 0805 | 21 |
-| 10 kΩ | 0805 | 9 |
-| 10 µF 50 V | 1206 | 4 |
+| 10 kΩ | 0805 | 12 |
+| 10 µF 50 V | 1206 | 5 |
 | 4.7 kΩ | 0805 | 2 |
-| 1 kΩ | 0805 | 2 |
 | 22 µF 16 V | 0805 | 2 |
 | 10 nF | 0805 | 2 |
-| 100 Ω, 22 kΩ, 100 kΩ | 0805 | 1 each |
+| 62 Ω 1 % | 1206 | 2 |
+| 1 kΩ, 100 Ω, 22 kΩ, 100 kΩ, 4.7 nF, 47 nF | 0805 | 1 each |
 
 Buy spares of everything small: 0805 parts are cheap and easy to lose.
 
@@ -107,10 +116,10 @@ Buy spares of everything small: 0805 parts are cheap and easy to lose.
 | J1, F1, D1, D2 | DC jack, PTC fuse, SS54, SMBJ15A | 1 Power input |
 | U1, C1–C2 (10 µF), C3 (100 nF), C4 (100 nF bootstrap), L1, C5–C6 (22 µF) | Buck | 2 5 V buck |
 | R1 + D3 (12 V LED), R2 + D4 (5 V LED), R3 (100k), R4 (22k), C7 | Indicators, 12 V sense | 3 |
-| TP1 +12V, TP2 +5V, TP3 +3V3, TP4 GND, TP5 LED_DOUT | Test pads | 4 |
+| TP1 +12V, TP2 +5V, TP3 +3V3, TP4 GND, TP5 LED_DOUT, TP6 CANH, TP7 CANL | Test pads | 4 |
 | U2, SW2 (RESET), SW3 (BOOT), D5 (DSK34), C8 (10 µF), C9, C10 | NodeMCU | 5 |
-| A1, C11 (100 nF), C12 (100 µF), C13, R5 (1k UART), R6 (10k EN pull-up) | TMC2209 | 6 |
-| J2 (RJ45), R7–R8 (10k I2C pull-ups), C14, J3 (spare I2C) | Motor + encoder link | 7 |
+| U4 (TJA1051T/3), C33 (100 nF), C34 (10 µF), C35 (100 nF VIO), R19 (10k S pull-up), R17–R18 (62 Ω), C32 (4.7 nF), D16 (PESD2CAN) | CAN transceiver | 6 |
+| J2 (Micro-Fit 2×2), F2 (1.5 A PTC), Q2 (Si2319CDS), Q3 (2N7002), R20–R22 (10k), C36 (47 nF), R7–R8 (10k I2C pull-ups), C14, J3 (spare I2C) | Motor node bus + spare I2C | 7 |
 | SW1 (EC35), R9 + R11 (10k series), R10 + R12 (10k pull-ups), C15–C16 (10 nF), SW4, R13, C17 | Knob + centre button | 8 |
 | J4, C18 (10 µF), C19 | LCD | 9 |
 | Q1, R14 | Ambient light | 10 |

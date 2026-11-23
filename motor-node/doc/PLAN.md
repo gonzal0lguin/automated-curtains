@@ -5,8 +5,9 @@ NEMA 17 back plate, controlled over CAN, programmed over USB-C. It replaces
 the passive motor board (`hardware/motor-pcb`, rev A, kept as is) and moves
 the motor driver off the control panel.
 
-Status: **phase 3 done** (2026-11-23, branch `hw/motor-can-node`): node
-schematic in `hardware/`, node firmware in `firmware/`, panel CAN side in `firmware/panel`. See the phase status further down.
+Status: **phase 4 done** (2026-11-23, branch `hw/motor-can-node`): node
+schematic in `hardware/`, node firmware in `firmware/`, panel CAN side in `firmware/panel`, panel rev B
+schematic in `hardware/blinds-pcb`. See the phase status further down.
 
 ## Why
 
@@ -284,6 +285,14 @@ TWAI driver in `lib/can`, `blinds-can` env (`MOTOR_CAN=1`), `can` test app (loop
 frame type + bus monitor). Envs `blinds`, `blinds-can`, the tests and the unit tests build. The loopback
 has not been run on an ESP32 yet (needs a GPIO17→GPIO35 jumper or a transceiver). Left for later: node
 firmware upload over CAN, the `node` console test, UI pages for node diagnostics.
+**Phase 4 done** (2026-11-23): panel rev B schematic, regenerated from `tools/gen_schematic/layout.py`.
+A1, its parts and the RJ45 removed; TJA1051T/3 (TXD 17, RXD 35, S on GPIO14 with a pull-up: silent until
+the firmware starts the port), split termination always fitted, PESD2CAN, Micro-Fit 2×2 J2 with this
+node's pinout. Optional node power switch fitted: PTC 1.5 A + Si2319CDS high-side switch with ≈ 1 ms soft
+start, driven by a 2N7002 from GPIO26 (pulled up: node on by default). GPIO27 spare. ERC 0, netlist
+check 0 problems. Panel firmware: `PIN_CAN_S` / `PIN_NODE_PWR` in `config.h`, `TwaiPort` drives S,
+`CanAxis` keeps the node powered, `can` test app key `p` power-cycles the node; all envs build. The
+panel PCB stays rev A until phase 7.
 
 ## To check during the schematic phase
 

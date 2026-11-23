@@ -29,6 +29,8 @@
 // only: on rev A GPIO17 is the TMC2209 UART TX.
 #define PIN_CAN_TX  17
 #define PIN_CAN_RX  35       // input-only pin, fine for RX
+#define PIN_CAN_S   14       // transceiver S pin, high = silent (rev B has a pull-up); -1 = not wired
+#define PIN_NODE_PWR 26      // rev B bus VM switch, low = node off (pulled up = on); -1 = not wired
 #define CAN_NODE_ID 1        // mcan::NODE_DEFAULT
 
 // ---------------------------------------------- TMC2209 stepper driver (STEP/DIR)

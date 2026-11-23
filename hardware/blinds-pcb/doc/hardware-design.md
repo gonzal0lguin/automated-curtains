@@ -4,28 +4,32 @@ What each part of the circuit does and why its values were chosen, so every
 decision can be checked. Companion files: [`pinmap.md`](pinmap.md) (pins and
 connectors), [`bom.md`](bom.md) (parts), [`PLAN.md`](PLAN.md) (work log).
 
-Status: **rev A schematic and PCB done, reviewed before ordering (2026-11-15).**
+Status: **rev B schematic done (2026-11-23): CAN bus to the motor node
+instead of the on-board stepper driver. The PCB is still the rev A layout**
+until the rev B layout is done; sections 4, 5 and 9 describe rev B.
+Rev A (schematic and PCB) was reviewed before ordering on 2026-11-15.
 Items marked *to check* are open; most are checks on parts you already own.
 Layout notes: [`pcb-layout.md`](pcb-layout.md).
 
 ## Overview
 
 ```
-12 V jack ─ fuse ─ diode ─ TVS ─┬─────────────── +12V ──► TMC2209 VM ──► motor (RJ45)
+12 V jack ─ fuse ─ diode ─ TVS ─┬─────────────── +12V ──► PTC + switch ──► motor node (J2)
                                  │                  └────► 12 V sense divider ─► GPIO36
                                  └─ AP63205 buck ─ +5V ─┬─► WS2812 ring + level shifter
                                                          └─ diode ─► NodeMCU 5V pin
+                                                         └─► CAN transceiver VCC
                                                                        └─ on-board regulator ─ +3V3 ─► knob, LCD,
-                                                                          TMC2209 logic, AS5600 (RJ45), sensors
+                                                                          transceiver VIO, sensors
 ```
 
 Three rails:
 
 | Rail | Source | Loads | Worst case |
 |---|---|---|---|
-| +12V | Wall adapter, 12 V 2 A | Motor driver, buck | Motor ≈ 1 A + buck input ≈ 0.6 A |
+| +12V | Wall adapter, 12 V 2 A | Motor node (via J2), buck | Node ≈ 1 A + buck input ≈ 0.6 A |
 | +5V | AP63205 buck (2 A) | NodeMCU, 10 LEDs, level shifter, | ≈ 1.2 A |
-| +3V3 | NodeMCU's own regulator | ESP32, TMC2209 logic, AS5600, pull-ups, LCD | Small external loads only |
+| +3V3 | NodeMCU's own regulator | ESP32, transceiver VIO, pull-ups, LCD | Small external loads only |
 
 ## 1. Power input
 
@@ -44,7 +48,7 @@ Three rails:
   with some copper around it.
 - **SMBJ15A TVS.** Plugging a live adapter into ceramic capacitors can ring
   to nearly twice the input voltage. The TVS ignores anything up to 15 V and
-  clamps spikes at roughly 24 V, below the TMC2209 (28 V) and AP63205 (35 V
+  clamps spikes at roughly 24 V, below the motor node's TMC2209 (28 V) and AP63205 (35 V
   absolute maximum) limits.
 - **Order matters:** the TVS sits after the diode so a reversed supply cannot
   forward-bias it.
@@ -88,35 +92,55 @@ capacitor tight against VIN/GND, short SW node, ground plane underneath.
   avoid: 12 V on and the USB cable in a switched-off computer — about 4.6 V
   would then reach that computer's USB port.
 
-## 4. Stepper driver (BigTreeTech TMC2209 module)
+## 4. CAN transceiver (TJA1051T/3) — rev B
 
-| Module pin | Connects to | Why |
+Rev B moves the stepper driver and the encoder to the motor node
+([`../../../motor-node/`](../../../motor-node/README.md)); the panel only
+talks to it over CAN (500 kbit/s, protocol in `motor-node/protocol/`). The
+rev A TMC2209 module, its sockets, bulk capacitor and UART parts are gone.
+
+| Pin | Connects to | Why |
 |---|---|---|
-| VM | `+12V`, with 100 µF / 35 V + 100 nF at the pins | The driver draws current in fast pulses; without a bulk capacitor the supply spikes can destroy it. Trinamic and the firmware README both call for 100 µF. |
-| GND (both) | GND | |
-| VCC_IO | `+3V3` + 100 nF | Sets the logic level to match the ESP32. |
-| EN | GPIO26, 10k pull-up to 3V3 | EN is active low. The pull-up keeps the motor off while the ESP32 boots or is being flashed. *To check:* BTT does not document a resistor on EN. Measure the module's EN pin to GND; if it shows about 10k, change R6 to 2.2k. |
-| STEP / DIR | GPIO27 / GPIO14 | |
-| MS1, MS2 | GND | In UART mode they set the address: both low = address 0 (`TMC_ADDRESS 0`). |
-| PDN_UART | GPIO35 directly, GPIO17 through 1 kΩ | Single-wire UART: TX and RX share the pin, the resistor stops them fighting. BTT's V1.3 manual confirms the factory UART pin is the 4th from EN ("RX"). |
-| CLK | GND | Selects the internal clock. |
-| A1, A2, B1, B2 | RJ45 pins 1, 2, 3, 6 | One coil per twisted pair. |
-| PDN_UART_TX (pin 5, printed "TX") | Not connected | The board has its own 1 kΩ (R5), so only pin 4 is used. |
-| DIAG, INDEX | Not connected | No free GPIO, and no socket hole: the pins hang free above the board. |
+| TXD / RXD | GPIO17 / GPIO35 | ESP32 TWAI controller. Same pins as the rev A TMC UART, so firmware and breadboard agree. |
+| VCC | `+5V`, 100 nF + 10 µF (C33, C34) | The bus driver needs 5 V; the buck has plenty of margin. |
+| VIO | `+3V3`, 100 nF (C35) | Logic thresholds and RXD level follow VIO, so RXD is safe for the ESP32. |
+| S | GPIO14, 10k pull-up (R19) | High = silent (receive only). The transceiver cannot disturb the bus while the ESP32 boots, is flashed or crashes; the firmware drives S low when the CAN port starts. |
+| CANH / CANL | J2 pins 3 / 4, TP6 / TP7 | |
 
-The module goes in two 1 × 8 female headers, so a dead driver is a swap.
+**Termination.** The panel is always one end of the bus, so it is always
+terminated: split termination, 2 × 62 Ω (R17, R18) with 4.7 nF (C32) from
+the midpoint to GND. It equals 124 Ω for the differential signal and filters
+common-mode noise. 1206 resistors because a shorted bus wire puts up to 5 V
+across them. The last motor node terminates the other end.
 
-The module is a **V1.3**; pin order was taken from its silkscreen
-(`doc/images.jpeg`): EN, MS1, MS2, RX, TX, CLK, STEP, DIR on one row and VM,
-GND, A2, A1, B1, B2, VIO, GND on the other. The footprint is the standard
-StepStick outline (two rows of 8, 12.7 mm apart) — measure the row spacing
-once with calipers before ordering the PCB.
+**ESD.** PESD2CAN (D16) on CANH/CANL at the connector: the cable is the
+part people touch.
 
-**Motor current.** The module ships at about 0.9 A RMS (VREF 1.2 V). The
-firmware sets current over UART; keep it at or below about 0.8–1 A RMS
-because the current also flows through the RJ45 contacts and 24AWG wire.
+## 5. Motor node power switch — rev B
 
-## 5. LED ring (10 × WS2812B)
+The node gets its motor supply through the same connector:
+
+```
++12V ─ F2 1.5 A PTC ─ Q2 Si2319CDS (P-FET, source to F2) ─► J2 pin 1 (BUS_VM)
+                        gate: R20 10k to source, R21 10k to Q3 drain,
+                              C36 47 nF gate–drain
+GPIO26 (R22 10k pull-up) ─► Q3 2N7002 gate, source to GND
+```
+
+- **On by default.** R22 pulls Q3's gate high, so the node is powered from
+  reset; the firmware pulls GPIO26 low to power-cycle a stuck node (test
+  app key `p`) or to save power.
+- **Gate drive.** R20/R21 divide 12 V to Vgs ≈ −6 V: fully on (Si2319CDS
+  Rds(on) under 0.1 Ω) and far from its ±20 V gate limit, even at 15 V input.
+- **Soft start.** C36 makes Q2 ramp the output in about 1 ms, so the
+  inrush into the node's ≈ 100 µF bulk capacitor stays near 1.5 A instead of
+  a short-circuit spike that would droop +12V and reset the buck.
+- **Fuse.** F2 (1.5 A hold) protects the cable and connector from a short at
+  the node; the node has its own fuse too. The node's motor current comes
+  through here, so keep the node's motor current setting at or below about
+  1 A RMS (supply current is lower than phase current).
+
+## 6. LED ring (10 × WS2812B)
 
 - **Why a level shifter.** A WS2812B powered from 5 V wants at least 3.5 V
   for a logic high. The ESP32 gives 3.3 V: it often works on the bench and
@@ -132,7 +156,7 @@ because the current also flows through the RJ45 contacts and 24AWG wire.
   firmware (for example FastLED's `setMaxPowerInVoltsAndMilliamps`).
 - The last LED's DOUT goes to a test pad, handy for debugging or extending.
 
-## 6. Knob (ALPS EC35A1520402) and centre button
+## 7. Knob (ALPS EC35A1520402) and centre button
 
 - Encoder outputs A and B each get the filter commonly used with mechanical
   encoders: **10k pull-up**, then **10k in series with 10 nF to GND**. The
@@ -146,7 +170,7 @@ because the current also flows through the RJ45 contacts and 24AWG wire.
   screen riser described in the PDF. 10k pull-up + 100 nF. The pull-up is
   mandatory here because GPIO34 has none inside.
 
-## 7. Display connector (GC9A01)
+## 8. Display connector (GC9A01)
 
 8-pin JST-PH (2.0 mm, SMD, side entry) in the module's own order (BLK, CS,
 DC, RES, SDA, SCL, VIN, GND). It is surface-mount so that it can sit on the
@@ -154,33 +178,17 @@ back under the knob, 18 mm from the wire slot; a through-hole part would
 have to stay outside the LED ring. BLK is driven directly by PWM from GPIO25, as it is today. VIN is
 fed from 3V3, as on the breadboard; 10 µF + 100 nF sit at the connector.
 
-## 8. Motor and encoder connector (RJ45)
+## 9. Motor node bus connector (J2, Micro-Fit 2×2)
 
-Pinout in [`pinmap.md`](pinmap.md). Design rules for this port:
+Molex Micro-Fit 3.0, 2 × 2, right-angle (43045-0421), the same family as the
+motor node's IN/OUT connectors: 1 VM, 2 GND, 3 CANH, 4 CANL. Latching, keyed,
+5 A per contact. Cable: CANH/CANL as a twisted pair, VM/GND in 20–22 AWG.
+Turn the node off (GPIO26) or the 12 V before plugging or unplugging it.
 
-1. **Jack without magnetics:** Amphenol 54602-908LF (unshielded), the part
-   the footprint is drawn for. Ethernet "MagJacks" contain transformers that
-   block DC and I2C. The Kinghelm KH-RJ45-56 first listed does not fit this
-   footprint (1.02 mm pin pitch, shield pins).
-2. **Current.** Each coil wire carries the full phase current. 24AWG copper
-   and jack contacts are comfortable to roughly 1 A; that is the reason for
-   the current cap above. Use solid-copper 24AWG cable, not copper-clad
-   aluminium, and keep it short (1 m).
-3. **I2C next to motor wires.** Run at 100 kHz, 100 nF on the outgoing 3V3.
-   The AS5600 module has its own pull-ups; the panel adds 10k ones (R7, R8)
-   so the bus is still defined when the cable is unplugged and only the
-   spare I2C header is used.
-4. **Never unplug while powered.** Breaking a coil circuit under current
-   makes an inductive spike that can kill the driver. This goes on the
-   silkscreen, together with "NOT ETHERNET".
-5. *To check before ordering the PCB:* run the real motor and AS5600 through
-   the actual 1 m cable on the breadboard and watch for I2C read errors.
+The spare I2C header (J3, with R7/R8 pull-ups and C14) stays for future
+sensors; the encoder no longer comes to the panel.
 
-The PDF's alternative (driver on a small board at the motor, only DC and
-logic in the cable) removes points 2–4. It stays as the upgrade path if this
-port gives trouble.
-
-## 9. Sensing and extras
+## 10. Sensing and extras
 
 - **12 V sense.** 100k over 22k divides 12 V to 2.16 V (15 V → 2.70 V), inside
   the ESP32 ADC range. 100 nF across the lower resistor filters noise. Use:
@@ -199,7 +207,7 @@ port gives trouble.
   GND, BOOT pulls GPIO0 to GND.
 - **Spare I2C header** (3V3, GND, SDA, SCL) for future sensors.
 - **Power LEDs** on 12 V (4.7k → ≈ 2 mA) and 5 V (1k → ≈ 3 mA).
-- **Test points** on +12V, +5V, +3V3, GND and LED DOUT.
+- **Test points** on +12V, +5V, +3V3, GND, LED DOUT, CANH and CANL.
 
 ## PCB notes (for the layout phase)
 
@@ -209,24 +217,25 @@ port gives trouble.
 | Track widths | +12V and motor phases 1.0 mm; +5V 0.6–0.8 mm; signals 0.25 mm |
 | Clearance / vias | 0.2 mm minimum; vias 0.6 mm pad / 0.3 mm drill |
 | Buck | Copy the datasheet layout: input caps touching VIN/GND, tiny SW copper, inductor next to SW, GND vias at the caps, no signals under the inductor. GND pads of U1, C1–C3, C5, C6 and D2 join the zones solidly (no thermal spokes) |
-| Driver | Bulk capacitor within a few mm of VM/GND |
+| CAN | Transceiver close to J2; CANH/CANL as a short pair through the termination and D16 to the connector; C33/C35 at the pins |
 | Antenna | NodeMCU antenna end hangs over the board edge or over a copper-free zone; keep it away from the encoder's metal body and the LCD |
 | Encoder lugs | ALPS marks four "wiring prohibited" squares on the diagonals (r 14.3–18.2, 4.4 mm wide), where the metal lugs sit on the front. They are keep-out rule areas on F.Cu: no tracks or vias, GND fill allowed |
-| Noisy vs quiet | Motor traces away from I2C, knob and ADC traces |
+| Noisy vs quiet | Bus VM and CAN traces away from knob and ADC traces |
 | Hand soldering | `_HandSolder` footprints, thermal reliefs on GND pads, no parts closer than ~1 mm |
 | Mechanics | Encoder bore features from the PDF (centre switch, guide-pin holes, wire slot); 10 LEDs every 36° |
 
 ## Bring-up order
 
 0. Before soldering: check the NodeMCU's module is a **WROOM**-32 (on a
-   WROVER, GPIO16/17 belong to the PSRAM), measure the TMC module's EN pin
-   to GND (see section 4), and check Q1's collector lead.
-1. Without NodeMCU, driver or LCD: apply 12 V from a current-limited supply
+   WROVER, GPIO16/17 belong to the PSRAM) and check Q1's collector lead.
+1. Without NodeMCU or LCD: apply 12 V from a current-limited supply
    (≈ 100 mA limit). Check +12V ≈ 11.5 V and +5V = 5.0 V.
 2. Plug in the NodeMCU; check 3V3. Flash over USB with it socketed.
 3. Run the test firmwares in order: `knob`, `display`, then the LED ring.
-4. Plug in the driver (motor disconnected), then the motor cable; run
-   `encoder`, `motor`, `closed_loop`.
+4. Run `can`: the loopback test passes through the transceiver without a
+   jumper. Measure 60 Ω between TP6 and TP7 with a terminated node
+   attached (about 124 Ω alone), and 12 V on J2 pin 1; key `p` must drop
+   it for 500 ms. Then attach the motor node and run `can` bus mode.
 
 ## Sources
 

@@ -4,8 +4,13 @@
 
 static_assert(mcan::BITRATE == 500000, "TWAI timing below is for 500 kbit/s");
 
-bool TwaiPort::begin(int txPin, int rxPin, Mode mode) {
+bool TwaiPort::begin(int txPin, int rxPin, Mode mode, int silentPin) {
     if (_installed) end();
+    _silentPin = silentPin;
+    if (_silentPin >= 0) {
+        pinMode(_silentPin, OUTPUT);
+        digitalWrite(_silentPin, mode == Mode::ListenOnly ? HIGH : LOW);
+    }
     twai_mode_t m = mode == Mode::SelfTest ? TWAI_MODE_NO_ACK
                     : mode == Mode::ListenOnly ? TWAI_MODE_LISTEN_ONLY
                                                : TWAI_MODE_NORMAL;
@@ -31,6 +36,7 @@ void TwaiPort::end() {
     twai_stop();
     twai_driver_uninstall();
     _installed = false;
+    if (_silentPin >= 0) digitalWrite(_silentPin, HIGH);
 }
 
 bool TwaiPort::send(const mcan::Frame& f, uint32_t timeoutMs, bool selfReceive) {
