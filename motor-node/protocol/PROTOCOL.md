@@ -84,8 +84,8 @@ the 8-byte payload.
 | `0x03` | MoveAbs | 8 | `[0..3]` i32 target ticks, `[4..5]` u16 vmax, `[6..7]` u16 accel | Clamped to the soft limits if they're on (result `LimitClamped`) |
 | `0x04` | MoveRel | 8 | `[0..3]` i32 delta ticks, `[4..5]` u16 vmax, `[6..7]` u16 accel | Delta from the current *position*. Clamped like MoveAbs |
 | `0x05` | Jog | 8 | Same as MoveRel | Delta from the current *target*, so repeated jogs add up. **Ignores the soft limits**, so it's used to find the ends |
-| `0x06` | MoveVel | 6 | `[0..3]` i32 velocity ticks/s (signed), `[4..5]` u16 accel | Runs until Stop or another move. Stops at a soft limit if they're on |
-| `0x07` | SetArmed | 1 | `[0]` u8: 0 = disarm, 1 = arm | Disarm stops the motor and turns the coils off |
+| `0x06` | MoveVel | 6 | `[0..3]` i32 velocity ticks/s (signed), `[4..5]` u16 accel | Runs until Stop or another move. With soft limits on it runs as a position move to the limit in that direction (state Moving), or answers `LimitClamped` if already within `position_tolerance` of it |
+| `0x07` | SetArmed | 1 | `[0]` u8: 0 = disarm, 1 = arm | Disarm stops the motor and turns the coils off. Arming answers `Busy` while VM is below `vm_min_mv`, `InError` in Error, and raises `DriverComm` if the driver can't be configured |
 | `0x08` | SetPosition | 4 | `[0..3]` i32 ticks | The current position becomes this value. Only when not moving, otherwise `Busy` |
 | `0x09` | ClearError | 0 | — | Error → Disarmed (or Idle if `arm_on_boot`) once the cause is gone |
 | `0x0A` | Action | 8 | `[0]` u8 Action, `[1..3]` 0, `[4..7]` u32 key | Guarded actions need `key = ACTION_KEY`, otherwise `BadKey` |
@@ -97,7 +97,12 @@ In the move commands, `vmax = 0` and `accel = 0` mean "use the `max_speed` or
 `acceleration` parameter". Motion commands (MoveAbs, MoveRel, Jog, MoveVel)
 are rejected with `Disarmed`, `InError` or `NotCalibrated` when they can't
 run. A new move replaces the current one, blending from the current
-velocity.
+velocity. Any motion command from the bus also counts as a host heartbeat.
+
+Every command addressed to the node (its own address or broadcast) gets a
+Status reply carrying `CmdResult`, except HostHeartbeat (no reply) and
+ParamRead/ParamWrite (answered by ParamValue). Frames with node-to-host,
+reserved or bootloader command ids are ignored without a reply.
 
 ### Replies and telemetry (node to host)
 
@@ -225,8 +230,8 @@ says otherwise. They survive a reboot only after `Action::SaveParams`.
 | `0x0020` | encoder_reversed | Bool | false | Set by MeasureRatio |
 | `0x0021` | steps_per_tick | F32 | 0 (not measured) | Set by MeasureRatio. Writing a value > 0 also marks the ratio measured |
 | `0x0022` | ratio_measured | Bool | false | Read-only |
-| `0x0023` | max_speed | U32 | TBD (phase 2) | ticks/s. Used when vmax = 0 |
-| `0x0024` | acceleration | U32 | TBD (phase 2) | ticks/s². Used when accel = 0 |
+| `0x0023` | max_speed | U32 | 4096 | ticks/s. Used when vmax = 0 |
+| `0x0024` | acceleration | U32 | 8192 | ticks/s². Used when accel = 0 |
 | `0x0025` | stall_tolerance | U32 | 600 | Ticks of following error before Stall |
 | `0x0026` | position_tolerance | U32 | 8 | Ticks. A move ends within this distance of its target |
 | `0x0027` | max_corrections | U32 | 3 | Correction moves after a move before giving up (Stall) |
@@ -276,7 +281,11 @@ parameters take free ids in their group.
 
 ### Node addresses
 
-- A freshly flashed node answers at address 1 (`NODE_DEFAULT`).
+- The address is `node_id` plus the ID jumpers: ID0 closed (to GND) adds 1,
+  ID1 closed adds 2, and the sum is clamped to 62. Identical nodes can then
+  share one saved `node_id` and differ only by jumpers.
+- A freshly flashed node with no jumpers answers at address 1
+  (`NODE_DEFAULT`).
 - To set the address, either:
   - use the node's USB console (`node_id <n>`, then save), or
   - with **only that node on the bus**, send ParamWrite `node_id` to address
@@ -292,6 +301,8 @@ parameters take free ids in their group.
   ClearError, then SetArmed(1).
 - ClearError fails (`Busy`) while the cause is still present, such as an
   undervoltage or a missing magnet.
+- Undervoltage, Overtemp and DriverComm are only raised while armed; a
+  disarmed node just reports the measurements.
 
 ## Versioning
 

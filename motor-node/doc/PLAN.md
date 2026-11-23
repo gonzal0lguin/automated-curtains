@@ -5,8 +5,8 @@ NEMA 17 back plate, controlled over CAN, programmed over USB-C. It replaces
 the passive motor board (`hardware/motor-pcb`, rev A, kept as is) and moves
 the motor driver off the control panel.
 
-Status: **phase 1 done** (2026-11-20, branch `hw/motor-can-node`): node
-schematic in `hardware/`. See the phase status further down.
+Status: **phase 2 done** (2026-11-23, branch `hw/motor-can-node`): node
+schematic in `hardware/`, node firmware in `firmware/`. See the phase status further down.
 
 ## Why
 
@@ -271,7 +271,12 @@ Status: **phase 0 done** (2026-11-20). Panel firmware builds from `firmware/pane
 **Phase 1 done** (2026-11-20): generated hierarchical schematic (`hardware/tools/gen_schematic.py`, 7 sheets),
 netlist check 303/303 pins, ERC 0 violations, MCU pin check 0 problems, BOM in `hardware/doc/bom.md`
 (LCSC numbers later), datasheet checks recorded in `hardware/doc/design-notes.md`. Open until the Nucleo
-spike: nBOOT_SEL default and ROM USB DFU on the G0B1. Phase 2 (node firmware) in progress.
+spike: nBOOT_SEL default and ROM USB DFU on the G0B1.
+**Phase 2 done** (2026-11-23): `firmware/` with the node core in `lib/node_core` (37 native tests against a
+simulated motor, encoder, TMC2209, flash and bus, including power cuts during flash writes) and STM32 drivers
+(FDCAN, TIM3 step pulses, TMC2209 single-wire UART, AS5600 at 1 MHz, flash log, ADC, IWDG, ROM DFU entry).
+`pio run -e node` and `-e nucleo` build without warnings. Untested on hardware until phase 5. Thermistor
+corrected to B3380 in the schematic.
 
 ## To check during the schematic phase
 

@@ -1,0 +1,9 @@
+{
+  "name": "node_core",
+  "version": "0.1.0",
+  "description": "Hardware-independent core of the motor node: protocol handling, state machine, ramp, encoder tracking, TMC2209 registers, flash log, parameters, console.",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": [{ "name": "motor_can_protocol" }],
+  "build": { "flags": ["-I../../../protocol/src"] }
+}

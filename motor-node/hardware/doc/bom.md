@@ -53,7 +53,7 @@ LCSC part numbers: later (JLC assembly step).
 | R26, R27 | 2 | 4.7k | 4.7k 0603 5% | `R_0603_1608Metric` | yes | later |
 | SW1 | 1 | RESET | C&K PTS810 SJM 250 SMTR LFS | `SW_SPST_PTS810` | yes | later |
 | SW2 | 1 | BOOT | C&K PTS810 SJM 250 SMTR LFS | `SW_SPST_PTS810` | yes | later |
-| TH1 | 1 | 10k B3950 | NTC 10 k B3950 0603 (e.g. NCP18XH103F03RB) | `R_0603_1608Metric` | yes | later |
+| TH1 | 1 | 10k B3380 | NTC 10 k B25/50 = 3380 K 0603 (NCP18XH103F03RB) | `R_0603_1608Metric` | yes | later |
 | TP1 | 1 | VM | PCB feature, no part | `TestPoint_Pad_D1.0mm` | yes | - |
 | TP2 | 1 | +5V | PCB feature, no part | `TestPoint_Pad_D1.0mm` | yes | - |
 | TP3 | 1 | +3V3 | PCB feature, no part | `TestPoint_Pad_D1.0mm` | yes | - |

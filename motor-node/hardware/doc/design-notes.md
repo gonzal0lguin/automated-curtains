@@ -160,7 +160,7 @@ USB from back-feeding the buck output, and nothing feeds VM from USB.
 - Exposed pad and GND pins: via array into the inner GND planes. The exposed
   pad is 3.7 × 3.7 mm nominal (3.6–3.8, section 22.1), which matches the KiCad
   footprint `VQFN-28-1EP_5x5mm_P0.5mm_EP3.7x3.7mm_ThermalVias`.
-- **NTC** 10 k B3950 next to the exposed pad, 10 k pull-up → PA1.
+- **NTC** 10 k B3380 (Murata NCP18XH103F03RB, B25/50 = 3380 K; the firmware uses the same B) next to the exposed pad, 10 k pull-up → PA1.
 - Motor connector JST-XH SMD, same pinout as rev A (1 A1, 2 A2, 3 B1, 4 B2).
 - **24 V note**: the TMC2209 runs up to 29 V, with an absolute maximum of
   32 V (33 V peak, ringing included). With a 24 V supply, only an

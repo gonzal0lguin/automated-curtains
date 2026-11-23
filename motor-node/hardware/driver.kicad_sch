@@ -5310,7 +5310,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k B3950"
+		(property "Value" "10k B3380"
 			(at 231.14 92.71 0)
 			(effects
 				(font

@@ -324,7 +324,7 @@ R(d, 'R18', '10k', '+3V3', 'TMC_UART')
 R(d, 'R19', '10k', '+3V3', 'TMC_EN_N')
 d.add('J3', 'Connector_Generic:Conn_01x04', 'MOTOR JST-XH', 'Connector_JST:JST_XH_S4B-XH-SM4-TB_1x04-1MP_P2.50mm_Horizontal',
       {1: 'MOT_A1', 2: 'MOT_A2', 3: 'MOT_B1', 4: 'MOT_B2'})
-d.add('TH1', 'Device:Thermistor_NTC', '10k B3950', 'Resistor_SMD:R_0603_1608Metric', {1: 'NTC', 2: 'GND'}, side=True)
+d.add('TH1', 'Device:Thermistor_NTC', '10k B3380', 'Resistor_SMD:R_0603_1608Metric', {1: 'NTC', 2: 'GND'}, side=True)
 R(d, 'R20', '10k 1%', '+3V3', 'NTC')
 C(d, 'C32', '100nF', 'NTC', 'GND')
 d.notes('Safe boot: R19 holds ENN high (bridge off); R15 holds VREF at 0 V (I_scale_analog = 1 at reset).\n'

@@ -23,7 +23,7 @@ MPN = {
     '8MHz CL 12pF': '8 MHz 3225 crystal, CL 12 pF, +/-20 ppm',
     '100uF 35V': '100 uF 35 V aluminium SMD 6.3 x 7.7 mm',
     'RESET': 'C&K PTS810 SJM 250 SMTR LFS', 'BOOT': 'C&K PTS810 SJM 250 SMTR LFS',
-    'green': 'green LED 0603', 'red': 'red LED 0603', '10k B3950': 'NTC 10 k B3950 0603 (e.g. NCP18XH103F03RB)',
+    'green': 'green LED 0603', 'red': 'red LED 0603', '10k B3380': 'NTC 10 k B25/50 = 3380 K 0603 (NCP18XH103F03RB)',
     'SWD TC2030': 'pads only (Tag-Connect TC2030-IDC-NL cable)',
     'USB-C': 'HRO TYPE-C-31-M-12',
     'MOTOR JST-XH': 'JST S4B-XH-SM4-TB', 'AUX JST-SH (Qwiic)': 'JST SM04B-SRSS-TB',
