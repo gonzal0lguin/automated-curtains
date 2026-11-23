@@ -1,16 +1,19 @@
 #pragma once
-// Blind controller: owns the stepper + AS5600 and runs the closed-loop motion
-// task. Every public method is thread-safe; commands are queued to the motion
+// Blind controller: percent, calibration and command handling on top of a
+// MotorAxis (lib/axis), driven from the motion task. Every public method is thread-safe; commands are queued to the motion
 // task, status is published as a snapshot.
 //
 // Position convention: 0% = closed, 100% = open. The AS5600 multi-turn tick
 // count is the source of truth; motor steps are only used to command moves.
+// The axis is the simulator (simulate = true), the motor node on CAN
+// (MOTOR_CAN = 1, panel rev B) or the local stepper (panel rev A).
 #include <Arduino.h>
 
 #include "config.h"
+#include "motor_axis.h"
 
-enum class BlindState : uint8_t { Idle, Moving, MeasuringRatio, Error };
-enum class BlindError : uint8_t { None, Stall, EncoderLost, NotCalibrated, RatioFailed };
+using BlindState = AxisState;
+using BlindError = AxisError;
 enum class CmdSource : uint8_t { Knob, Web, Schedule, Serial, System };
 
 struct BlindStatus {
@@ -26,6 +29,7 @@ struct BlindStatus {
     bool magnetOk = false;
     bool tmcUart = false;
     bool simulated = false;
+    const char* axis = "";      // "local", "simulated" or "can"
     uint16_t rawAngle = 0;
     int32_t motorSteps = 0;
     uint32_t moveStartMs = 0;

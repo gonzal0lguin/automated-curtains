@@ -18,7 +18,21 @@
 // are 2. Run the `test-knob` firmware: it prints raw transitions per detent.
 #define KNOB_TRANSITIONS_PER_DETENT 2
 
+// --------------------------------------------------------- Motor connection
+// 0: stepper driver + AS5600 wired to the panel (panel rev A, breadboard).
+// 1: motor node on the CAN bus (panel rev B, env blinds-can).
+#ifndef MOTOR_CAN
+#define MOTOR_CAN 0
+#endif
+
+// CAN (TWAI) to the motor node, through a 3.3 V transceiver. Panel rev B
+// only: on rev A GPIO17 is the TMC2209 UART TX.
+#define PIN_CAN_TX  17
+#define PIN_CAN_RX  35       // input-only pin, fine for RX
+#define CAN_NODE_ID 1        // mcan::NODE_DEFAULT
+
 // ---------------------------------------------- TMC2209 stepper driver (STEP/DIR)
+// Panel rev A (MOTOR_CAN 0) only.
 #define PIN_MOTOR_STEP 27
 #define PIN_MOTOR_DIR  14
 // WARNING: GPIO12 is a boot strapping pin (flash voltage). If your driver board

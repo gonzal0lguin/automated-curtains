@@ -60,6 +60,7 @@ All pins are defined in [`include/config.h`](include/config.h).
 | TMC2209 UART RX / TX (optional) | 16 / 17 | RX → PDN_UART; TX → **1 kΩ** → PDN_UART |
 | Display SCLK / MOSI | 18 / 23 | GC9A01 SCL / SDA |
 | Display CS / DC / RST / BL | 5 / 19 / 4 / 25 | GC9A01 CS, DC, RST, BL |
+| CAN TX / RX (`blinds-can` only) | 17 / 35 | 3.3 V CAN transceiver TXD / RXD (panel rev B) |
 
 > ⚠ **GPIO12 (motor EN) is a boot strapping pin.** If your TMC2209 board pulls
 > EN high, the ESP32 won't boot (flash voltage gets set to 1.8 V). If that happens,
@@ -77,6 +78,19 @@ Install [PlatformIO](https://platformio.org/) (the VS Code extension or `pip ins
 cd firmware
 pio run -e blinds -t upload -t monitor     # build, flash over USB, open the serial monitor
 ```
+
+With the motor driver on a CAN motor node (`motor-node/`, panel rev B)
+instead of STEP/DIR on the panel:
+
+```bash
+pio run -e blinds-can -t upload -t monitor # MOTOR_CAN=1: node id 1 on TX 17 / RX 35
+```
+
+In this mode the node runs the closed loop. The panel sends it the motor
+settings (current, microsteps, speeds, tolerances, direction) and the
+calibrated range as soft limits, and reads back the steps per tick and
+encoder direction that the node's ratio measurement sets. Editing those two
+on the panel has no effect in CAN mode.
 
 Later updates can go over WiFi:
 
@@ -212,6 +226,13 @@ piece at a time. Build, flash and open the monitor with:
 | `web` | ESP32 only | WiFi portal, web app and API against a **simulated** blind |
 | `net` | ESP32 only | NTP time, sunrise/sunset, weather and bus data printed to serial |
 | `sim` | ESP32 (+ display/knob) | the complete main firmware with a simulated motor and encoder |
+| `can` | ESP32 + jumper GPIO17→GPIO35, or a CAN transceiver | loopback self-test at boot prints `LOOPBACK PASS`; `b` switches to bus mode and prints every frame from a motor node (`a` arm, `m`/`n` move, `s` stop) |
+
+The `can` loopback runs the TWAI controller in self-test mode, so no other
+node is needed. Without a transceiver the controller only hears itself
+through the jumper. On a rev A board GPIO17 is also the TMC2209 UART TX, so
+unplug the driver module first. So far this test has only been built, not
+run on hardware.
 
 The simulator stores its settings in a separate namespace, so it never
 touches your real calibration. The `closed_loop` test does use the real one:
@@ -248,7 +269,8 @@ first; needs pyserial, which PlatformIO's own Python already has):
 ## How it works
 
 ```
- core 1  motion task (2 ms)   AS5600 → multi-turn ticks → closed loop → FastAccelStepper (HW steps)
+ core 1  motion task (2 ms)   Blinds → MotorAxis: LocalAxis (AS5600 → closed loop → FastAccelStepper)
+                              or CanAxis (commands + heartbeat to the motor node, telemetry back)
  core 1  loop task            knob → screens/menus → canvas → GC9A01 (2 strips × 240×120)
  core 0  net task             WiFi/portal, web server + API, ArduinoOTA, scheduler (1 s)
  core 0  fetch task           Open-Meteo (15 min) and Red bus (30 s while viewed)
@@ -273,13 +295,15 @@ first; needs pyserial, which PlatformIO's own Python already has):
 
 ```
 firmware/panel/
-├── platformio.ini          envs: blinds, blinds-ota, test (TEST=<name>), unit
+├── platformio.ini          envs: blinds, blinds-can, blinds-ota, test (TEST=<name>), unit
 ├── include/config.h        pins and hardware constants
 ├── src/app/main.cpp        main firmware (wires the modules together)
 ├── src/tests/              one test firmware per module (see above)
 ├── test/test_logic/        unit tests (pio test -e unit)
 ├── lib/
-│   ├── blinds/             closed-loop motion controller (state machine, stall, calibration)
+│   ├── blinds/             percent, calibration and commands on top of a MotorAxis
+│   ├── axis/               MotorAxis: LocalAxis/SimAxis (closed loop on the ESP32), CanAxis (motor node)
+│   ├── can/                TWAI driver (bus-off recovery, self-test mode, stats)
 │   ├── motor/              FastAccelStepper + TMC2209 UART driver, simulated motor
 │   ├── magnetic_encoder/   AS5600 multi-turn tracking, simulated encoder
 │   ├── rotary_encoder/     knob decoding (ISR) + button click/long-press

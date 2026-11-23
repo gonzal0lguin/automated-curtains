@@ -5,8 +5,8 @@ NEMA 17 back plate, controlled over CAN, programmed over USB-C. It replaces
 the passive motor board (`hardware/motor-pcb`, rev A, kept as is) and moves
 the motor driver off the control panel.
 
-Status: **phase 2 done** (2026-11-23, branch `hw/motor-can-node`): node
-schematic in `hardware/`, node firmware in `firmware/`. See the phase status further down.
+Status: **phase 3 done** (2026-11-23, branch `hw/motor-can-node`): node
+schematic in `hardware/`, node firmware in `firmware/`, panel CAN side in `firmware/panel`. See the phase status further down.
 
 ## Why
 
@@ -277,6 +277,13 @@ simulated motor, encoder, TMC2209, flash and bus, including power cuts during fl
 (FDCAN, TIM3 step pulses, TMC2209 single-wire UART, AS5600 at 1 MHz, flash log, ADC, IWDG, ROM DFU entry).
 `pio run -e node` and `-e nucleo` build without warnings. Untested on hardware until phase 5. Thermistor
 corrected to B3380 in the schematic.
+**Phase 3 done** (2026-11-23), build-verified only: `MotorAxis` under `Blinds` with `LocalAxis` (the old
+closed loop moved over unchanged), `SimAxis` and `CanAxis` (heartbeat, auto-arm, parameter sync with
+read-back, soft limits from the calibrated range, ratio read from the node, telemetry for `/api/driver`),
+TWAI driver in `lib/can`, `blinds-can` env (`MOTOR_CAN=1`), `can` test app (loopback self-test of every
+frame type + bus monitor). Envs `blinds`, `blinds-can`, the tests and the unit tests build. The loopback
+has not been run on an ESP32 yet (needs a GPIO17→GPIO35 jumper or a transceiver). Left for later: node
+firmware upload over CAN, the `node` console test, UI pages for node diagnostics.
 
 ## To check during the schematic phase
 

@@ -4,14 +4,14 @@
 #   ./scripts/test.sh <test> [serial-port]
 #   ./scripts/test.sh build-all          # just compile every test (no board needed)
 #
-# Tests: knob encoder motor closed_loop display ui web net sim
+# Tests: knob encoder motor closed_loop display ui web net sim can
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PIO="${PIO:-pio}"
 command -v "$PIO" >/dev/null 2>&1 || PIO="$HOME/.platformio/penv/bin/pio"
 
-TESTS="knob encoder motor closed_loop display ui web net sim"
+TESTS="knob encoder motor closed_loop display ui web net sim can"
 
 usage() {
     echo "usage: $0 <test> [port]   |   $0 build-all"
@@ -25,6 +25,7 @@ usage() {
     echo "  web          WiFi + web app/API with simulated motor (ESP32 only)"
     echo "  net          WiFi, NTP, weather and bus fetch"
     echo "  sim          the complete main firmware with simulated motor + encoder"
+    echo "  can          CAN loopback self-test (jumper GPIO17->35), then bus monitor"
     exit 1
 }
 
@@ -36,6 +37,7 @@ if [ "$1" = "build-all" ]; then
         TEST=$t "$PIO" run -e test -s || { echo "FAILED: $t"; exit 1; }
     done
     "$PIO" run -e blinds -s
+    "$PIO" run -e blinds-can -s
     echo "all builds OK"
     exit 0
 fi

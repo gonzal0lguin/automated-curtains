@@ -14,6 +14,7 @@ TESTS = {
     "web": "WiFi + web server + REST API with simulated motor (no display needed)",
     "net": "WiFi, NTP time, weather and Red bus fetch printed to serial",
     "sim": "Full main firmware with simulated motor + encoder",
+    "can": "CAN (TWAI) loopback self-test, then bus monitor for a motor node",
 }
 
 name = os.environ.get("TEST", "").strip().lower().replace("-", "_")
