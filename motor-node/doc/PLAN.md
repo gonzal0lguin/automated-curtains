@@ -7,7 +7,7 @@ the motor driver off the control panel.
 
 Status: **phase 4 done** (2026-11-23, branch `hw/motor-can-node`): node
 schematic in `hardware/`, node firmware in `firmware/`, panel CAN side in `firmware/panel`, panel rev B
-schematic in `hardware/blinds-pcb`. See the phase status further down.
+schematic in `hardware/blinds-pcb`. Phase 6: node placed, routing open. See the phase status further down.
 
 ## Why
 
@@ -293,6 +293,16 @@ start, driven by a 2N7002 from GPIO26 (pulled up: node on by default). GPIO27 sp
 check 0 problems. Panel firmware: `PIN_CAN_S` / `PIN_NODE_PWR` in `config.h`, `TwaiPort` drives S,
 `CanAxis` keeps the node powered, `can` test app key `p` power-cycles the node; all envs build. The
 panel PCB stays rev A until phase 7.
+**Phase 6 in progress** (2026-11-24): placement done and committed.
+- `hardware/tools/build_pcb.py` builds the 4-layer board: F signal, In1 GND, In2 +3.3V, B signal.
+- `silk_pcb.py` does the silkscreen.
+- `route_pcb.py` fans GND/+3.3V out to the planes, autoroutes with Freerouting, then widens the power
+  tracks.
+- Placement DRC: 0 errors, schematic parity 0.
+- **Routing open:** Freerouting 2.1.0 leaves about 60 connections unrouted under every setting tried.
+  Next: Freerouting 1.9.0 (needs a display) or hand routing.
+- The mount check is reduced to the height notes in `hardware/README.md`, since the mount will be
+  redesigned.
 
 ## To check during the schematic phase
 
