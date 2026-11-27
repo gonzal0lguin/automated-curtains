@@ -1,5 +1,10 @@
 # Fabrication files and how to order (rev A)
 
+> **These files are rev A** (TMC2209 module and RJ45 on the panel). The board
+> in `blinds-pcb.kicad_pcb` is rev B since 2026-11-27 (CAN bus, Micro-Fit
+> J2). Do not order rev B from these files: export them again with the
+> commands below first (motor-node phase 8).
+
 Made on 2026-11-15 from `blinds-pcb.kicad_pcb` with `kicad-cli` 10.0.8, and
 exported again the same day after the pre-order review fixes (J1 slots,
 encoder lug keep-outs, NodeMCU 5 V feed; see `doc/pcb-layout.md`) and after

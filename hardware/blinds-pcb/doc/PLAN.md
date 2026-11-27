@@ -27,7 +27,7 @@ Living document. Read this first when starting a new session; update the
 | 6f | Pre-order review | done 2026-11-15, **uncommitted**: full review of parts, values, schematic, PCB. Fixed: J2 part → Amphenol 54602-908LF (the Kinghelm jack did not fit the footprint), J1 → DC005-T20 3 A with 3.6 mm slots, D5 → DSK34, own +5V track C21 → D5, encoder lug keep-outs, KNOB_SW moved off a lug, buck GND pads solid. `tools/pcb_routing/review_fixes.py`. ERC 0, DRC 0 errors, fab files exported again |
 | 7 | Order | **next, user**: own final review, paper fit check, checks on owned parts (`fab/README.md`), then JLCPCB + LCSC |
 | B1 | Rev B schematic (CAN bus to the motor node, plan in `motor-node/doc/PLAN.md`) | done 2026-11-23: TMC2209 module + RJ45 replaced by TJA1051T/3, split termination, PESD2CAN, Micro-Fit 2×2 J2, switched/fused bus VM. ERC 0, netlist check 253 pins / 0 problems |
-| B2 | Rev B PCB layout | **next** (motor-node phase 7). Update the existing board from the schematic by hand/scripted edits only; **do not re-run `place.py` / `route.py`**. Until then the PCB and `fab/` are rev A |
+| B2 | Rev B PCB layout | done 2026-11-27 by `tools/pcb_revb/revb.py` (scripted edit of the rev A board; `place.py` / `route.py` not re-run) and a full `silk.py` run. DRC 0 errors, 0 unconnected, parity clean, 3 intended library warnings. `fab/` is still rev A (export again before ordering) |
 
 Schematic state committed as `4281a75` (2026-11-13), mechanics and placement
 as `dc9236b`, routing and silkscreen as `6022ea4` (2026-11-15). The work

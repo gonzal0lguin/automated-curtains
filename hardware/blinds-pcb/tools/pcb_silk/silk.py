@@ -5,12 +5,13 @@ Run with KiCad's Python, KiCad closed, after place.py and route.py:
 
     python3 tools/pcb_silk/silk.py            # everything below
     python3 tools/pcb_silk/silk.py --emblem   # only redraw the front emblem
+    python3 tools/pcb_silk/silk.py --board other.kicad_pcb   # another copy
 
 What it does (it can be run again at any time, the result is the same):
 
 1. removes every board-level drawing on the two silkscreen layers;
 2. draws the front artwork (volcano emblem along the top, flag on the right);
-3. adds the fixed labels (RJ45 warning, pin names, board title);
+3. adds the fixed labels (pin names, board title);
 4. clips footprint silkscreen that reaches the board edge and removes the
    "1" pin marks of the LEDs (they sit on the neighbouring capacitor pad);
 5. moves every reference text to the nearest free spot next to its part
@@ -40,7 +41,7 @@ GAP = 0.15                  # silkscreen to pads / other silkscreen
 REF_H, REF_T = 0.8, 0.15    # reference text height, stroke
 F, B = 0, 1
 SILK = {F: pcbnew.F_SilkS, B: pcbnew.B_SilkS}
-TITLE = "BLINDS PANEL  REV A"
+TITLE = "BLINDS PANEL  REV B"
 DATE = "2026-11"
 
 # Parts whose courtyard does not block text (hollow encoder, under the knob).
@@ -62,10 +63,6 @@ EMBLEM = Path(__file__).resolve().parent / "emblem.json"
 
 # Fixed labels: (text, x, y, height, angle, side[, stroke]).
 LABELS = [
-    # RJ45
-    ("NOT ETHERNET", 109.5, 60.6, 1.2, 0, B, 0.2),
-    ("DO NOT UNPLUG", 109.5, 62.6, 0.8, 0, B),
-    ("WHILE POWERED", 109.5, 64.1, 0.8, 0, B),
     # spare I2C header, pin names under the pins
     ("3V3", 122.75, 49.3, 0.8, 0, B, 0.15), ("GND", 125.25, 49.3, 0.8, 0, B, 0.15),
     ("SDA", 127.75, 49.3, 0.8, 0, B, 0.15), ("SCL", 130.25, 49.3, 0.8, 0, B, 0.15),
@@ -74,10 +71,6 @@ LABELS = [
     ("DC", 147.0, 123.75, 0.8, 90, B), ("RES", 149.0, 123.4, 0.8, 90, B),
     ("SDA", 151.0, 123.4, 0.8, 90, B), ("SCL", 153.0, 123.4, 0.8, 90, B),
     ("VIN", 155.0, 123.4, 0.8, 90, B), ("GND", 157.0, 123.4, 0.8, 90, B),
-    # TMC2209 socket: corner pins, readable with the module out
-    ("VM", 100.9, 69.61, 0.8, 0, B), ("EN", 108.1, 69.61, 0.8, 0, B),
-    ("GND", 101.3, 87.6, 0.8, 0, B), ("DIR", 107.7, 87.6, 0.8, 0, B),
-    ("TMC2209", 104.5, 78.5, 1.0, 90, B),
     # NodeMCU socket
     ("ANTENNA", 105.3, 106.3, 0.8, 0, B), ("USB", 105.3, 157.4, 1.0, 0, B),
     ("3V3", 114.6, 108.9, 0.8, 0, B), ("GND", 95.6, 108.9, 0.8, 0, B),
@@ -90,7 +83,7 @@ LABELS = [
 # Labels that belong to a part and are placed like its reference.
 PART_LABELS = [
     ("J1", "12V DC\nCENTRE +", 0.8), ("SW2", "RESET", 0.8), ("SW3", "BOOT", 0.8),
-    ("J3", "I2C", 0.8), ("J4", "LCD", 0.8), ("Q1", "LIGHT", 0.8),
+    ("J2", "CAN BUS", 0.8), ("J3", "I2C", 0.8), ("J4", "LCD", 0.8), ("Q1", "LIGHT", 0.8),
     ("D3", "12V", 0.8), ("D4", "5V", 0.8),
 ]
 
@@ -592,12 +585,13 @@ def check_labels(board, obs):
 
 
 def main():
-    board = pcbnew.LoadBoard(str(BOARD))
+    path = Path(sys.argv[sys.argv.index("--board") + 1]) if "--board" in sys.argv else BOARD
+    board = pcbnew.LoadBoard(str(path))
     if "--emblem" in sys.argv[1:]:
         # only the front emblem: everything else on the board stays as it is
         n = remove_emblem(board)
         m = draw_emblem(Pen(board, F))
-        board.Save(str(BOARD))
+        board.Save(str(path))
         print("emblem: %d old drawings removed, %d polygons drawn" % (n, m))
         return
     for d in list(board.GetDrawings()):
@@ -617,7 +611,7 @@ def main():
     obs = collect(board)
     check_labels(board, obs)
     n = place_texts(board, obs)
-    board.Save(str(BOARD))
+    board.Save(str(path))
     print("silkscreen: %d texts placed, %d edge lines clipped, %d LED pin marks removed"
           % (n, clipped, marks))
 

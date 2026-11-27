@@ -5,12 +5,14 @@ board that carries the ESP32, the ring knob, the LED ring, the connector for
 the round display and, from rev B, the CAN bus to the motor node
 ([`../../motor-node/`](../../motor-node/README.md)), which drives the motor.
 
-**Status: rev B in progress** (2026-11-23). The rev B schematic is done and
-ERC clean ([`doc/schematic.pdf`](doc/schematic.pdf)): the TMC2209 module and
-the RJ45 motor link are replaced by a CAN transceiver and a Micro-Fit bus
-connector to the motor node. **The PCB and the files in [`fab/`](fab/README.md)
-are still rev A** (stepper driver on board, RJ45) until the rev B layout is
-done; do not order from them for a CAN build.
+**Status: rev B schematic and PCB done** (2026-11-27). The schematic is ERC
+clean ([`doc/schematic.pdf`](doc/schematic.pdf)): the TMC2209 module and the
+RJ45 motor link are replaced by a CAN transceiver and a Micro-Fit bus
+connector to the motor node. The PCB is updated to match (DRC clean, see
+[`doc/pcb-layout.md`](doc/pcb-layout.md), "Rev B edit"). **The files in
+[`fab/`](fab/README.md) are still rev A** (stepper driver on board, RJ45);
+do not order from them for a CAN build. Rev B is ordered together with the
+motor node, after its hardware test.
 
 ## What is on the board
 

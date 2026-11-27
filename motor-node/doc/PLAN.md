@@ -300,9 +300,20 @@ panel PCB stays rev A until phase 7.
   tracks.
 - Placement DRC: 0 errors, schematic parity 0.
 - **Routing open:** Freerouting 2.1.0 leaves about 60 connections unrouted under every setting tried.
-  Next: Freerouting 1.9.0 (needs a display) or hand routing.
+  Best so far (2026-11-27, not committed): GND plane on In1 only and In2 used as a third signal
+  layer, 43 unconnected. Next: a grid router like the panel's, Freerouting 1.9.0 (needs a display)
+  or hand routing.
 - The mount check is reduced to the height notes in `hardware/README.md`, since the mount will be
   redesigned.
+
+**Phase 7 done** (2026-11-27): panel rev B layout. The rev A board was edited in place by
+`hardware/blinds-pcb/tools/pcb_revb/revb.py` (scripted instead of by hand; `place.py` and `route.py`
+not re-run): TMC2209 module, its parts and the RJ45 removed, the 19 rev B parts placed in the
+freed top-left corner (Micro-Fit J2 on the top edge), new connections routed with the panel's grid
+router around the existing copper. DRC 0 errors, 0 unconnected, parity clean, no silkscreen
+warnings. `mech/panel_mech.py` has no connector opening, so nothing to change there. The panel
+`fab/` files are still rev A; phase 8 exports rev B. Details: `hardware/blinds-pcb/doc/pcb-layout.md`
+("Rev B edit").
 
 ## To check during the schematic phase
 

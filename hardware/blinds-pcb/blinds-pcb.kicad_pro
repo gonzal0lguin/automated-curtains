@@ -632,8 +632,12 @@
         "pattern": "/VIN_FUSED"
       },
       {
-        "netclass": "Motor",
-        "pattern": "/MOT_*"
+        "netclass": "Power12",
+        "pattern": "/BUS_VM"
+      },
+      {
+        "netclass": "Power12",
+        "pattern": "Net-(Q2-S)"
       },
       {
         "netclass": "Power5",

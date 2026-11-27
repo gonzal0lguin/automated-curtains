@@ -1,16 +1,21 @@
 # PCB layout: placement and routing rules
 
-State: **placed, routed, GND zones filled, silkscreen done** (2026-11-14),
-**pre-order review fixes applied** (2026-11-15, see "Review fixes").
-DRC: no errors; four intended warnings, see "DRC state". Fabrication files
-are in `fab/` (2026-11-15, see `fab/README.md`).
+State: **rev B** (2026-11-27, see "Rev B edit"): the TMC2209 module and the
+RJ45 are gone; the CAN transceiver, the bus switch and the Micro-Fit bus
+connector J2 sit in the top-left corner. Rev A was placed, routed and
+silkscreened 2026-11-14, with the pre-order review fixes of 2026-11-15.
+DRC: no errors, no unconnected items, schematic parity clean; three intended
+warnings, see "DRC state". **The files in `fab/` are still rev A**
+(see `fab/README.md`); export them again before ordering rev B.
 
 > **Do not re-run `place.py` or `route.py`.** The board now holds a hand-moved
 > `+12V` corner and the review fixes; both scripts would undo them. `silk.py`
 > only writes silkscreen; after the review fixes it was run only as
-> `silk.py --emblem`, which replaces the front emblem and nothing else. A full
+> `silk.py --emblem`, which replaces the front emblem and nothing else, until
+> the rev B edit, which ran it in full (DRC again afterwards, clean). A full
 > run moves reference texts again; if you do it, run DRC again: J1's outline
-> was trimmed by hand.
+> was trimmed by hand. `tools/pcb_revb/revb.py` ran once on the rev A board
+> and refuses to run again.
 
 The three steps were scripts, and all overwrite manual edits:
 
@@ -46,7 +51,7 @@ LED exactly at 9 o'clock.
 | Centre | SW1 encoder, SW4, MECH1 (locked) |
 | Ring r 31 | D6–D15 with C22–C31, front side |
 | Bottom-left, back | U2 NodeMCU, USB at the bottom edge, antenna pointing up; C8, C9, C10, D5, TP3 under the module |
-| Top-left, back | J2 RJ45 on the top edge, A1 TMC2209 below it, C12 above it, C11 left of pins 15/16, C13 under the module, R5, R6 |
+| Top-left, back | J2 Micro-Fit 2×2 bus connector on the top edge (rev B), D16 ESD clamp and TP6/TP7 (CANH/CANL) below it, R17/R18/C32 split termination, U4 TJA1051T/3 with C33–C35, R19; bus switch Q2/Q3/R20–R22/C36 and PTC F2 down the left edge |
 | Top edge, back | J3 spare I2C (R7, R8, C14), Q1 light sensor looking up (R14) |
 | Bottom edge, back | SW3 BOOT, SW2 RESET, J1 DC jack |
 | Below the knob axis, back | J4 LCD connector (SMD, side entry) with its opening 18 mm below the wire slot, C18, C19 below it; knob filters R9–R12, C15, C16 left and right of the encoder terminals |
@@ -129,15 +134,15 @@ make "LED 0" point up.
 |---|---|
 | Female headers (2.54 mm sockets) | 8.5 mm |
 | NodeMCU on its sockets | about 15.6 mm |
-| TMC2209 on its sockets, with heatsink | about 17.6 mm (heatsink 5 mm assumed) |
-| RJ45 (Amphenol 54602-908LF) | about 13 mm (assumed envelope; check the datasheet) |
+| Micro-Fit 3.0 2×2 horizontal (43045-0421), rev B | about 9.9 mm |
 | DC jack | 11 mm |
 
-Models added by hand: sockets under U2 and A1, `lib/3d/TMC2209_BTT_V1.3.step`,
-`RJ45_8P8C_block.step`, `Fuse_1812_block.step`, `TS-1187A_block.step`
-(simple shapes from `tools/pcb_placement/make_models.py`). They are set on
-the board footprints, not in the libraries: "Update footprint from library"
-on A1, U2, J2, F1 or SW4 removes them, and `place.py` puts them back.
+Models added by hand: sockets under U2, `Fuse_1812_block.step` (F1 and,
+from rev B, F2), `TS-1187A_block.step` (simple shapes from
+`tools/pcb_placement/make_models.py`). They are set on the board footprints,
+not in the libraries: "Update footprint from library" on U2, F1, F2 or SW4
+removes them. (Rev A also had the TMC2209 module, its sockets and an RJ45
+block model.)
 
 ## Routing
 
@@ -160,6 +165,8 @@ Freerouting was not used (the session was not allowed to run a downloaded
 program); the script has no dependency besides KiCad's Python.
 
 ### What is where
+
+This describes the rev A routing; "Rev B edit" below lists what changed.
 
 - **`+12V` trunk** (1.0 mm, back, no vias): D1 → along the bottom edge under
   the jack → up x = 120.75 beside the NodeMCU pin row → left at y ≈ 95,
@@ -206,11 +213,11 @@ How the earlier courtyard errors were removed (`place.py`,
 - The encoder's courtyard has its bore (r 11.6) cut out. SW4 and the MECH1
   holes are inside the bore.
 
-Left, 4 warnings "footprint does not match the library copy", intended:
+Left, 3 warnings "footprint does not match the library copy", intended:
 
-- A1: courtyard changed as above (the footprint is KiCad's Pololu one).
 - U2, J1, J2: their silkscreen outline is cut back 0.6 mm from the board
-  edge. J1 also has the 3.6 mm slots of the review fixes.
+  edge. J1 also has the 3.6 mm slots of the review fixes. (Rev A had a
+  fourth, A1, for its socket courtyard.)
 
 "Update footprint from library" on these undoes the change. Do not do it on
 J1 (the slots would shrink back to 3.0 mm, too tight for the DC005-T20).
@@ -222,9 +229,10 @@ J1 (the slots would shrink back to 3.0 mm, too tight for the DC005-T20).
 - **Reference texts:** 0.8 mm high, 0.15 mm stroke, moved to the nearest
   spot beside the part that is free of pads, other silkscreen, other parts
   and via holes. Test points show their net name, not "TPn".
-- **Labels, back:** "NOT ETHERNET / DO NOT UNPLUG WHILE POWERED" under the
-  RJ45; pin names at J3 (3V3 GND SDA SCL) and at J4 (BLK … GND, above the
-  opening); VM, EN, GND, DIR at the corners of the TMC2209 socket; ANTENNA,
+- **Labels, back:** "CAN BUS" at J2 (rev B; rev A had "NOT ETHERNET / DO
+  NOT UNPLUG WHILE POWERED" under the RJ45 and pin names at the TMC2209
+  socket); pin names at J3 (3V3 GND SDA SCL) and at J4 (BLK … GND, above the
+  opening); ANTENNA,
   USB, 3V3, GND at the NodeMCU socket; BOOT, RESET, "12V DC CENTRE +",
   LIGHT, 12V / 5V at the power LEDs; board title, date and `JLCJLCJLCJLC`
   (where JLCPCB prints its order number) in the empty top-right quarter.
@@ -262,8 +270,8 @@ Stored in `blinds-pcb.kicad_pro` (Board Setup → Net Classes / Constraints).
 | Net class | Nets | Track | Clearance | Via (pad / drill) |
 |---|---|---|---|---|
 | Default | signals | 0.25 | 0.2 | 0.6 / 0.3 |
-| Power12 | `+12V`, `VIN_JACK`, `VIN_FUSED` | 1.0 | 0.3 | 0.8 / 0.4 |
-| Motor | `MOT_A1/A2/B1/B2` | 0.8 | 0.25 | 0.8 / 0.4 |
+| Power12 | `+12V`, `VIN_JACK`, `VIN_FUSED`, from rev B `BUS_VM` and `Net-(Q2-S)` (between F2 and the bus switch) | 1.0 | 0.3 | 0.8 / 0.4 |
+| Motor | none since rev B (was `MOT_A1/A2/B1/B2`) | 0.8 | 0.25 | 0.8 / 0.4 |
 | Power5 | `+5V`, `5V_MCU`, `SW` | 0.8 | 0.2 | 0.8 / 0.4 |
 | Power3V3 | `+3.3V` | 0.5 | 0.2 | 0.6 / 0.3 |
 | GND | `GND` (where not in a zone) | 0.5 | 0.2 | 0.6 / 0.3 |
@@ -279,11 +287,49 @@ Guidelines the routing follows:
 - Thermal reliefs on GND pads (hand soldering), except the buck's GND pads.
 - Wide tracks may neck down to 0.5 mm to pass between 2.54 mm header pads.
 - `+12V` runs from the bottom-right up the gap at x ≈ 120.75 (beside the
-  NodeMCU pin row, back layer) to the TMC. D5 was moved out of that gap.
+  NodeMCU pin row, back layer) to the bus switch (rev B; the TMC in rev A).
+  D5 was moved out of that gap.
 - Buck: input caps and the `SW` node as short as possible, GND vias at C1–C3
   and C5–C6, nothing sensitive under L1.
-- Motor tracks short and direct between A1 and J2; keep `VSENSE`, `AMBIENT`,
-  I2C and knob lines away from them.
+- Rev B: CANH/CANL short, from U4 past D16 and the termination to J2
+  (routed one by one, not as a differential pair; fine at 500 kbit/s over
+  this length); the bus 12 V (`BUS_VM`,
+  `Net-(Q2-S)`) keeps 0.3 mm like `+12V`. (Rev A: motor phases short and
+  direct between A1 and the RJ45.)
 - LED ring: +5 V on the inner arc, GND on the outer arc, C21 feeds the ring
   at its D15 end. The NodeMCU gets its 5 V from C21 directly, not from the
   ring.
+
+## Rev B edit (2026-11-27)
+
+The rev A board was changed in place by `tools/pcb_revb/revb.py`, then
+`silk.py` was run in full. `place.py` and `route.py` were not run. The
+script (KiCad closed; it refuses a board without A1, so it cannot run twice):
+
+1. removes A1 (TMC2209), C11, C12, C13, R5, R6 and the RJ45 J2, with the
+   tracks of the nets that are gone (`MOT_*`, `STEP`, `DIR`, `MOTOR_EN`,
+   `TMC_TX`, `TMC_UART`);
+2. adds the 19 rev B parts from the schematic netlist (`kicad-cli`), on the
+   back, at the positions in its `PLACE` table (top-left corner; J2 is a
+   Molex Micro-Fit 3.0 2×2 horizontal on the top edge, where the RJ45 was);
+3. sets the new pad nets on the NodeMCU (GPIO17 → `CAN_TX`, GPIO35 →
+   `CAN_RX`, GPIO14 → `CAN_S`, GPIO26 → `NODE_PWR`, GPIO27 free);
+4. removes copper left dangling (72 tracks/vias; branches are cut back to
+   their junction), and GND copper under the new parts;
+5. routes the new connections with the grid router of `route.py`, around
+   all existing copper: the 12 V chain first (`+12V` → F2 → Q2 → `BUS_VM`
+   → J2), then the rest, shortest first, and a new link for `SDA`/`SCL`,
+   which ran through the RJ45 corner;
+6. gives each new GND pad a via to the back zone, fills the zones, and adds
+   a via where a new track cut a piece off the front GND zone (C24, D8).
+
+Result: DRC 0 errors, 0 unconnected, schematic parity clean, no silkscreen
+warnings. 5 reference texts of old parts moved (D8, C14, R13, C17, R10).
+
+`tools/pcb_silk/emblem.json` was missing from the repository (the doc said it
+was committed); it was recovered from the board's front silkscreen before
+the full `silk.py` run, and the redrawn emblem matches the old one.
+
+The enclosure needs no change in this repository: `mech/panel_mech.py` models
+only the knob mechanics and has no RJ45 opening. A printed back cover or wall
+box that had an RJ45 cut-out needs one for the Micro-Fit instead.
