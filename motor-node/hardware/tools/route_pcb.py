@@ -110,9 +110,10 @@ def bad_uuids(report):
     return bad
 
 
-def fanout(board):
-    """Gives every SMD pad of a plane net a stub and a via. Returns the pads
-    that found no room."""
+def fanout(board, planes=None):
+    """Gives every SMD pad of a plane net (planes: net -> layer, default
+    PLANES) a stub and a via. Returns the pads that found no room."""
+    planes = planes or PLANES
     cu = (pcbnew.F_Cu, pcbnew.B_Cu)
     pads = [p for fp in board.GetFootprints() for p in fp.Pads()]
     items = []          # (net code, {layer: shape}) of every obstacle
@@ -138,7 +139,7 @@ def fanout(board):
     failed = []
     for p in pads:
         net = p.GetNetname()
-        if net not in PLANES or p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+        if net not in planes or p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
             continue
         layer = pcbnew.F_Cu if p.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu
         fp = p.GetParentFootprint()

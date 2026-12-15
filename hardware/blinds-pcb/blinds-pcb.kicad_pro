@@ -669,7 +669,7 @@
       "plot": "",
       "pos_files": "",
       "specctra_dsn": "",
-      "step": "",
+      "step": "blinds-pcb.step",
       "svg": "",
       "vrml": ""
     },
